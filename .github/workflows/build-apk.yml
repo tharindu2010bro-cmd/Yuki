@@ -47,6 +47,12 @@ jobs:
           echo "Capacitor major: $V"
           npm install @capacitor/splash-screen@$V --no-audit --no-fund
 
+      - name: In-app browser plugin (websites open inside the app)
+        continue-on-error: true
+        run: |
+          V=$(node -p "require('@capacitor/core/package.json').version.split('.')[0]")
+          npm install @capacitor/browser@$V --no-audit --no-fund
+
       - name: Prepare web files
         run: |
           mkdir -p www
@@ -97,6 +103,14 @@ jobs:
 
       - name: Home-screen widget (native code + resources)
         run: python3 widget.py
+
+      - name: Music notification with controls (previous / play / next on the lock screen)
+        continue-on-error: true
+        run: python3 media.py
+
+      - name: Picture-in-picture (native, lets the video player float over other apps)
+        continue-on-error: true
+        run: python3 pip.py
 
       - name: Version code (each build is newer, so installing over the old app works)
         run: |
