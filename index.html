@@ -34,7 +34,7 @@ CHANGELOG: v47.64: studio search (Library matches studio; Discover looks up AniL
 <!-- head: anon -->
 <script>try{if(window.Capacitor||location.hostname==='localhost'){var _s=document.createElement('style');_s.id='yApkUi';_s.textContent='html:root{--yw:10px !important}*,*::before,*::after{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}body{background-attachment:scroll !important}.av.lg,.lvg,.lvg .sh,.lvg .tw,.lvu-in i,.dd.active .ddr i{animation:none !important}';document.head.appendChild(_s)}}catch(e){}</script>
 <!-- head: anon: OTA page swap is ON. While the downloaded copy loads in the iframe, a -->
-<script>window.YUKI_BUILD='47.93';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
+<script>window.YUKI_BUILD='47.99';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
 (function(){try{var B=window.YUKI_BUILD,o=localStorage.getItem('yukiOta_v1');if(!o)return;if(window.YUKI_OTA===false){localStorage.removeItem('yukiOta_v1');localStorage.removeItem('yukiOtaTry');return}var j=JSON.parse(o),n=+(localStorage.getItem('yukiOtaTry')||0);
 function c(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<4;i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y?1:-1}return 0}
 var d=c(j.build,B);if(d<=0){if(d<0)localStorage.removeItem('yukiOta_v1');return}
@@ -2735,6 +2735,7 @@ html body .lfr .lchip{flex-wrap:wrap;justify-content:center;row-gap:1px;max-widt
 
 </style>
 <style id="yuki-caught">.aca .plus.caught{background:var(--inner)!important;color:var(--s)!important;box-shadow:none!important;border:1px dashed var(--line,var(--b))!important;text-shadow:none!important;cursor:default;opacity:1}.aca .plus.caught.done{background:linear-gradient(135deg,#10b981,#06b6d4)!important;color:#fff!important;border:0!important;cursor:pointer;font-weight:800}</style>
+<style id="yuki-frg">.frg{margin-top:16px}.frgh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;margin:0 0 10px;font-weight:800;color:var(--t);border-left:4px solid var(--p);background:var(--inner);border-radius:0 14px 14px 0}.frgh span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frgh b{flex:none;background:var(--p);color:#fff;border-radius:12px;padding:2px 10px;font-size:.8rem}</style>
 </head>
 <body>
 <!-- ===== 5. PAGE MARKUP ===== -->
@@ -2920,7 +2921,7 @@ let _qWarn=0;
 function storeWarn(full){const n=Date.now();if(n-_qWarn<6e4)return;_qWarn=n;yal(full?'⚠️ Storage is FULL — your last change could NOT be saved!\n\nPlease tap Settings → Backup now, then remove custom cover images (Edit → use a link instead of a gallery photo) to free space.':'⚠️ Storage is almost full (over 80%).\n\nBack up your list now and avoid adding more gallery cover images.')}
 function storeSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){storeWarn(true);return false}}
 function storeCheck(){try{let b=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);b+=(k.length+(localStorage.getItem(k)||'').length)*2}if(b>4e6)storeWarn(false)}catch(e){yLog(e)}}
-function saveStorage(){let ok;try{ok=storeSet(KEY,JSON.stringify(animeList))}catch{ok=false}if(ok)storeCheck();try{checkAch()}catch(e){yLog(e)}return ok}
+function saveStorage(){let ok;try{ok=storeSet(KEY,JSON.stringify(animeList))}catch{ok=false}if(ok)storeCheck();try{checkAch()}catch(e){yLog(e)}try{fpSoon()}catch(e){}return ok}
 function toast(t){const e=$('toast');e.innerText=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,3500)}
 async function toggleNotif(){if(!notifOn){if(typeof Notification!=='undefined'){try{const p=await Notification.requestPermission();if(p!=='granted')return toast('🔕 Permission not granted')}catch(e){yLog(e)}}notifOn=true;localStorage.setItem('yukiNotif_v1','1');toast(typeof Notification!=='undefined'?'🔔 Episode notifications enabled':'🔔 In-app episode alerts enabled');yNotify('❄️ Yuki\'s Anime Tracker',{body:"You'll get notified when a new episode airs!"})}else{notifOn=false;localStorage.setItem('yukiNotif_v1','0');toast('🔕 Notifications disabled')}render()}
 function yNotify(t,o){try{if(typeof Notification!=='undefined'&&Notification.permission==='granted'){try{new Notification(t,o);return}catch(e){yLog(e)}if(navigator.serviceWorker){navigator.serviceWorker.getRegistration().then(r=>{if(r)r.showNotification(t,o);else toast(t+(o&&o.body?' — '+o.body:''))}).catch(()=>toast(t));return}}}catch(e){yLog(e)}toast(t+(o&&o.body?' — '+o.body:''))}
@@ -3016,10 +3017,8 @@ function nzw(t){return String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').tr
 function fpParent0(m){if(!m||m.category!=='movies')return null;const id=+idOf(m)||0,names=[m.name,m.alt].filter(Boolean).map(nzw).filter(Boolean);if(!names.length)return null;
  const pre=(a,b)=>{const x=a.split(' '),y=b.split(' ');let n=0;while(n<x.length&&n<y.length&&x[n]===y[n])n++;return n};let best=null;
  for(const p of animeList){if(p===m||p.category==='movies')continue;
-  const hit=l=>(l||[]).some(x=>(id&&+x.id===id)||names.indexOf(nzw(x.n))>-1);if(hit(p.related)||hit(p.extras))return p;
-  const pn=[p.name,p.alt].filter(Boolean).map(nzw);
-  for(const a of names)for(const b of pn){const n=pre(a,b);if(n>=3&&a.split(' ').slice(0,n).join(' ').length>=14&&!best)best=p}}
- return best}
+  const hit=l=>(l||[]).some(x=>(id&&+x.id===id)||names.indexOf(nzw(x.n))>-1);if(hit(p.related)||hit(p.extras))return p;}
+ return null}
 /* A movie is Franchise when AniList says it belongs to a franchise (series in the library, or any related anime); with no relations it stays Solo. */
 /* AUTO MATCH: for every solo movie, follow AniList franchise relations (prequel / sequel / side story / parent) until a series from the library is found, then remember it */
 let FPM={};try{FPM=JSON.parse(localStorage.getItem('yukiFP3')||'{}')||{}}catch(e){FPM={}}
@@ -3029,10 +3028,10 @@ function fpParent(m){const h=fpParent0(m);if(h)return h;if(!m||m.category!=='mov
  if(r.pid||r.pn){const f=animeList.find(a=>a.category!=='movies'&&((r.pid&&+idOf(a)===+r.pid)||(r.pn&&nzw(a.name)===r.pn)));if(f)return f}
  return r.rt?{name:r.rt,virt:1}:null}
 let FPrun=0,FPt=0;
-async function fpAuto(){if(FPrun||typeof aq!=='function')return;FPrun=1;let changed=false;
+async function fpAuto(){if(FPrun||typeof aq!=='function')return;FPrun=1;let changed=false,more=false;
  try{const WEEK=7*864e5,libId=new Map(),libNm=new Map();
   animeList.forEach(a=>{if(a.category==='movies')return;const x=+idOf(a);if(x)libId.set(x,a);[a.name,a.alt].filter(Boolean).forEach(n=>libNm.set(nzw(n),a))});
-  const todo=animeList.filter(a=>a.category==='movies'&&!fpParent(a)&&!(FPM[fpKey(a)]&&FPM[fpKey(a)].t&&Date.now()-FPM[fpKey(a)].t<WEEK)).slice(0,10);
+  const todo=animeList.filter(a=>{if(a.category!=='movies')return false;const e=FPM[fpKey(a)];if(e&&e.rt&&e.t&&e.n!==animeList.length&&Date.now()-e.t>36e5)return true;return !fpParent(a)&&!(e&&e.t&&Date.now()-e.t<WEEK)}).slice(0,10);more=todo.length>=10;
   for(const m of todo){const key=fpKey(m);let id=+idOf(m)||0,found=null,firstRel='';
    try{
     if(!id){const q=m.alt||m.name,r=await aq('query($q:String){Media(search:$q,type:ANIME){id title{romaji english}}}',{q}),md=r&&r.data&&r.data.Media;
@@ -3046,14 +3045,24 @@ async function fpAuto(){if(FPrun||typeof aq!=='function')return;FPrun=1;let chan
        if(found)break}
       fr=nx}}
    }catch(e){}
-   if(found){FPM[key]={pid:+idOf(found)||0,pn:nzw(found.name)};changed=true}else FPM[key]={t:Date.now(),rt:firstRel};
+   if(found){FPM[key]={pid:+idOf(found)||0,pn:nzw(found.name)};changed=true}else FPM[key]={t:Date.now(),rt:firstRel,n:animeList.length};
    fpSave()}
  }catch(e){}
- FPrun=0;if(changed){try{if(typeof render==='function')render()}catch(e){}}}
+ FPrun=0;if(changed){try{if(typeof render==='function')render()}catch(e){}}if(more)setTimeout(fpSoon,4000)}
 function fpSoon(){clearTimeout(FPt);FPt=setTimeout(fpAuto,2500)}
+setTimeout(fpSoon,8000);
 /* a solo movie that is part of a library series: same slim row as other franchise movies, keeps its own watched button */
-function lkRow(a,i){const p=fpParent(a),w=(Number(a.watched)||0)>0;return`<div class="row lrow" onclick="openDetailsModal(${i})"><img src="${esc(a.cover||PH)}" alt="" loading="lazy" decoding="async"><div class="ri"><div class="rt">${esc(a.name)}</div><div class="rs">🔗 Part of ${esc(p?p.name:'')}</div><div class="rs">🎬 ${w?'Watched · 1 ep':'Not watched yet'}</div><div class="rs g1">🏷️ ${esc(gl(a).slice(0,2).join(', ')||'Anime')} · ⭐ ${esc(a.score)}</div>${a.studio?`<div class="rs">🏢 ${esc(a.studio)}</div>`:''}<div class="bar"><div class="fill" style="width:${w?100:0}%"></div></div><div class="act" onclick="event.stopPropagation()"><button class="e" onclick="quickComplete(${i})">${w?'✅ Watched':'🎬 Mark watched'}</button>${w?`<button class="e" onclick="rewatchAnime(${i})">🔁 Rewatch</button>`:''}<button class="e" onclick="openDetailsModal(${i})">📖 Details</button></div></div><div class="pc">${w?'100':'0'}%</div><div class="pill st fr">Franchise</div></div>`}
-function movGrid(it){fpSoon();const fr=frMovies().filter(({a,x})=>(!q||(x.n+' '+a.name+' '+(a.studio||'')).toLowerCase().includes(q))&&(!genreF||gl(a).includes(genreF))).sort((p,r)=>(p.x.y||9999)-(r.x.y||9999)),lk=[],so=[];it.forEach(p=>{(fpParent(p[0])?lk:so).push(p)});const S=movF==='fr'?[]:so,L=movF==='solo'?[]:lk,F=movF==='solo'?[]:fr;const seg=`<div class="tabs seg">${[['all','All · '+(it.length+fr.length)],['solo','🎬 Solo · '+so.length],['fr','🔗 Franchise · '+(lk.length+fr.length)]].map(([k,l])=>`<button class="${movF===k?'on':''}" onclick="movF='${k}';render()">${l}</button>`).join('')}</div>`,rs=S.map(([a,i])=>row(a,i,1)).join(''),rl=L.map(([a,i])=>lkRow(a,i)).join(''),rf=F.map(frRow).join(''),rows=rs+rl+rf;return seg+(rows?(rs?'<div class="lgrid">'+rs+'</div>':'')+(rl?'<div class="lgrid" style="'+(rs?'margin-top:12px':'')+'">'+rl+'</div>':'')+(rf?'<div class="lgrid" style="'+((rs||rl)?'margin-top:12px':'')+'">'+rf+'</div>':''):'<div class="loader">No movies here yet 🎬</div>')}
+function lkRow(a,i){const p=fpParent(a),w=(Number(a.watched)||0)>0;return`<div class="ac26 fr" onclick="openDetailsModal(${i})"><div class="acp"><img src="${esc(a.cover||PH)}" alt="" loading="lazy" decoding="async"><span class="acb">Franchise</span></div><div class="acm"><div class="rt">${esc(a.name)}</div><div class="acg">Part of ${esc(p?p.name:'')}</div><div class="acg">🎬 ${w?'Watched · 1 ep':'Not watched yet'}${a.score?' · ⭐ '+esc(a.score):''}</div><div class="aca" style="margin-top:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px" onclick="event.stopPropagation()"><button onclick="quickComplete(${i})">${w?'✅ Watched':'🎬 Mark watched'}</button>${w?`<button onclick="rewatchAnime(${i})">🔁 Rewatch</button>`:''}<button onclick="openDetailsModal(${i})">📖 Details</button></div></div></div>`}
+/* franchise group name = the words the series and its movies share ("Rascal Does Not Dream"), without subtitles */
+function fpLabel(pn,ns){const tk=t=>String(t||'').split(/\s+/).filter(Boolean),nt=t=>t.toLowerCase().replace(/[^a-z0-9\u0D80-\u0DFF]+/g,''),w=t=>t.toLowerCase().replace(/[^a-z]/g,''),stop=['of','a','an','the','no','wa','ga','to','and','in','on',''];
+ const P=tk(pn);let n=P.length;(ns||[]).forEach(x=>{const T=tk(x);let k=0;while(k<n&&k<T.length&&nt(P[k])===nt(T[k]))k++;n=k});
+ let out=P.slice(0,n);while(out.length&&stop.indexOf(w(out[out.length-1]))>-1)out.pop();
+ let name=out.join(' ').replace(/[\s:–-]+$/,'');
+ const cut=(name||pn||'').split(/:\s+|\s+[-–]\s*/)[0].trim();
+ if(cut.length>=4&&cut.length<name.length)name=cut;
+ if(name.length<4)name=(String(pn||'').split(/:\s+|\s+[-–]\s*/)[0]||pn||'Franchise').trim();
+ return name}
+function movGrid(it){fpSoon();const fr=frMovies().filter(({a,x})=>(!q||(x.n+' '+a.name+' '+(a.studio||'')).toLowerCase().includes(q))&&(!genreF||gl(a).includes(genreF))).sort((p,r)=>(p.x.y||9999)-(r.x.y||9999)),lk=[],so=[];it.forEach(p=>{(fpParent(p[0])?lk:so).push(p)});const S=movF==='fr'?[]:so,L=movF==='solo'?[]:lk,F=movF==='solo'?[]:fr;const seg=`<div class="tabs seg">${[['all','All · '+(it.length+fr.length)],['solo','🎬 Solo · '+so.length],['fr','🔗 Franchise · '+(lk.length+fr.length)]].map(([k,l])=>`<button class="${movF===k?'on':''}" onclick="movF='${k}';render()">${l}</button>`).join('')}</div>`,rs=S.map(([a,i])=>row(a,i,1)).join(''),grp=new Map(),add=(nm,html,mn)=>{const k=nzw(nm)||'x';if(!grp.has(k))grp.set(k,{n:nm||'Franchise',r:[],m:[]});const g=grp.get(k);g.r.push(html);if(mn)g.m.push(mn)};L.forEach(([a,i])=>{const pp=fpParent(a);add(pp?pp.name:'',lkRow(a,i),a.name)});F.forEach(o=>add(o.a.name,frRow(o),o.x.n));const gh=[...grp.values()].map(g=>({...g,n:fpLabel(g.n,g.m)})).sort((x,y)=>String(x.n).localeCompare(String(y.n))).map(g=>'<div class="frg"><div class="frgh"><span>🔗 '+esc(g.n)+'</span><b>'+g.r.length+'</b></div><div class="lgrid">'+g.r.join('')+'</div></div>').join('');return seg+((rs||gh)?(rs?'<div class="lgrid">'+rs+'</div>':'')+gh:'<div class="loader">No movies here yet 🎬</div>')}
 function vLib(){const tabs=[['all','All'],['ongoing','Watching'],['completed','Completed'],['movies','Movies ('+(animeList.filter(a=>a.category==='movies').length+frMovies().length)+')'],['dropped','⏸️ Dropped ('+animeList.filter(a=>a.category==='dropped').length+')'],['wishlist','💜 Wishlist ('+wish.length+')']];const it=animeList.map((a,i)=>[a,i]).filter(([a])=>(libF==='all'||a.category===libF)&&(!q||(a.name+' '+(a.alt||'')+' '+(a.studio||'')).toLowerCase().includes(q))&&(!genreF||gl(a).includes(genreF))&&(!progF||yProgOk(a,progF))&&(!window.yScoreF||yScoreOk(a,window.yScoreF)));const pr=a=>a.total>0?a.watched/a.total:0,sc=a=>parseFloat(a.score)||0,gs=[...new Set(animeList.flatMap(gl))].sort();if(sortBy==='name')it.sort((x,y)=>x[0].name.localeCompare(y[0].name));else if(sortBy==='score')it.sort((x,y)=>sc(y[0])-sc(x[0]));else if(sortBy==='progress')it.sort((x,y)=>pr(y[0])-pr(x[0]));else if(sortBy==='namez')it.sort((x,y)=>y[0].name.localeCompare(x[0].name));else if(sortBy==='recent')it.sort((x,y)=>(y[0].lastAt||0)-(x[0].lastAt||0));else if(sortBy==='added')it.sort((x,y)=>y[1]-x[1]);else if(sortBy==='left')it.sort((x,y)=>leftEps(y[0])-leftEps(x[0]));return`<div class="sr"><input type="text" id="filterSearchInput" placeholder="🔍 Search anime or studio..." value="${esc(q)}" oninput="liveSearch(this)" onkeypress="if(event.key==='Enter')triggerSearch()"><button class="btn" onclick="triggerSearch()">🔍 Search</button></div>
 <div class="tabs">${tabs.map(([k,l])=>`<button class="${libF===k?'on':''}" onclick="lib('${k}')">${l}</button>`).join('')}</div>
 ${libF==='wishlist'?'':`<div class="sr"><select data-title="Sort by" onchange="sortBy=this.value;render()">${[['default','Default order'],['recent','Recently watched'],['added','Recently added'],['name','Name A–Z'],['namez','Name Z–A'],['score','Score ↓'],['progress','Progress ↓'],['left','Most eps left']].map(([k,l])=>`<option value="${k}"${sortBy===k?' selected':''}>${l}</option>`).join('')}</select><select data-title="Genre" onchange="genreF=this.value;render()"><option value="">All genres</option>${gs.map(g=>`<option${genreF===g?' selected':''}>${esc(g)}</option>`).join('')}</select><select data-title="Progress" onchange="progF=this.value;render()">${[['','Progress'],['new','Not started'],['mid','In progress'],['near','Almost done 80%+'],['done','Finished']].map(([k,l])=>`<option value="${k}"${progF===k?' selected':''}>${l}</option>`).join('')}</select></div><div class="sr" style="align-items:center"><select data-title="Score" onchange="window.yScoreF=this.value;render()">${[['','Any score'],['9','Score 9+'],['8','Score 8+'],['7','Score 7+'],['0','Unrated']].map(([k,l])=>`<option value="${k}"${(window.yScoreF||'')===k?' selected':''}>${l}</option>`).join('')}</select><span class="sub" style="flex:1;text-align:right">${it.length} title${it.length===1?'':'s'}</span>${(q||genreF||progF||window.yScoreF)?`<button class="btn" style="padding:8px 12px;font-size:.78rem" onclick="q='';genreF='';progF='';window.yScoreF='';render()">✕ Clear</button>`:''}</div>`}${libF==='wishlist'?wList():libF==='movies'?movGrid(it):it.length?'<div class="lgrid">'+it.map(([a,i])=>row(a,i,1)).join('')+'</div>':`<div class="loader">${animeList.length?(libF==='dropped'?'Nothing dropped yet 🙌':'<img class="nfimg" alt="" src="https://i.ibb.co/1f5KKn3q/144244.png"><br>No anime found... ❄️'):'Your list is empty.<br>Tap ➕ or 🔍 Discover to add anime!'}</div>`}`}
@@ -5732,10 +5741,10 @@ window.stOv=function(){var h=_o.apply(this,arguments);try{var t=window.stTi(),k=
 (function(){
 var SRC=[{id:'ann',name:'ANN',url:'https://www.animenewsnetwork.com/all/rss.xml?ann-edition=w'},
 {id:'mal',name:'MyAnimeList',url:'https://myanimelist.net/rss/news.xml'},
-{id:'cr',name:'Crunchyroll',url:'https://cr-news-api-service.prd.crunchyrollsvc.com/v1/en-US/rss'},{id:'rd',name:'r/anime'}];
+{id:'cr',name:'Crunchyroll',url:'https://cr-news-api-service.prd.crunchyrollsvc.com/v1/en-US/rss'}];
 var KEY='yuki_news_cache_v1',TTL=30*60*1000;
 var st=window.yNews={items:[],loading:false,err:'',src:'all',ts:0,stat:{},done:0,total:0};
-try{var c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.items){st.items=c.items;st.ts=c.ts||0}}catch(e){}
+try{var c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.items){st.items=c.items.filter(function(x){return x.s!=='rd'});st.ts=c.ts||0}}catch(e){}
 var DBG=[],WORKER='https://yukiant.brotharu292.workers.dev';try{WORKER=(localStorage.getItem('yukiProxy')||WORKER).replace(/\/+$/,'')}catch(e){}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function tmo(ms){var c=new AbortController();setTimeout(function(){c.abort()},ms);return c.signal}
@@ -5819,12 +5828,12 @@ function fin(id,p){return cap(p,70000).then(function(a){a=a||[];got=got.concat(a
 function commit(){if(!got.length)return;SRC.forEach(function(sx){if(st.stat[sx.id]!=='ok')prev.forEach(function(i){if(i.s===sx.id)got.push(i)})});var seen={};st.items=got.filter(function(i){return i.t&&i.l&&!seen[i.l]&&(seen[i.l]=1)}).sort(function(a,b){return b.ts-a.ts}).slice(0,90);st.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify({items:st.items,ts:st.ts}))}catch(e){}}
 function fail(){if(!st.items.length)st.err='❌ Could not load news.<br>Check your internet and try again.<br><small style="opacity:.6;font-size:.62rem">'+esc(DBG.slice(0,6).join(' | ').replace(/signal is aborted without reason/g,'timeout'))+'</small><br><small style="opacity:.8;font-size:.7rem">Free proxies may be blocked on your network.<br>Set your own free proxy ↓</small><br><button onclick="yNewsProxy()">🔧 Set my proxy</button>'}
 var jkP=cap(retry(jikanOnce),40000).catch(function(){return[]});
-await Promise.all([fin('ann',feed(SRC[0])),fin('mal',feed(SRC[1])),fin('cr',feed(SRC[2])),fin('rd',reddit())]);
+await Promise.all([fin('ann',feed(SRC[0])),fin('mal',feed(SRC[1])),fin('cr',feed(SRC[2]))]);
 commit();st.loading=false;st.more=true;paint();
 try{var jk=await jkP;if(jk&&jk.length){got=got.concat(jk);st.stat.mal='ok';commit()}}catch(e){}
 st.more=false;fail();paint()};
 window.vNews=function(){setTimeout(function(){yNewsLoad(false);paint()},0);
-return'<div class="nw-top"><div class="nw-sub"><b>Latest headlines</b>ANN · MAL · Crunchyroll · Reddit</div><button id="yNewsRef" onclick="yNewsLoad(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span>Refresh</span></button></div><div class="nw-chips" id="yNewsChips">'+chips()+'</div><div id="yNewsStat">'+statHtml()+infoHtml()+'</div><div id="yNewsBody">'+cards()+'</div>'};
+return'<div class="nw-top"><div class="nw-sub"><b>Latest headlines</b>ANN · MAL · Crunchyroll</div><button id="yNewsRef" onclick="yNewsLoad(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span>Refresh</span></button></div><div class="nw-chips" id="yNewsChips">'+chips()+'</div><div id="yNewsStat">'+statHtml()+infoHtml()+'</div><div id="yNewsBody">'+cards()+'</div>'};
 })();
 </script>
 <!-- script 41: yuki-polish-js -->
@@ -8026,90 +8035,8 @@ var M=window.yMedia={ctl:null,_on:0,_own:'',_t:0,_s:0,_reg:0,_k:'',
  end:function(){clearTimeout(M._t);clearTimeout(M._s);var P=pl();M._on=0;M._k='';M._own='';M.ctl=null;if(P)try{P.stop()}catch(e){}}};
 })();
 </script>
-<!-- script 64a: yuki-live -->
-<script id="yuki-live">/* v47.93 · Yuki Live: full-screen talking companion (uses Yuki Chat's AI keys + brain, voice in/out, local memory) */
-(function(){
-var L=null,KH='yukiLiveHist_v1',KP='yukiLivePrefs_v1';
-function $(i){return document.getElementById(i)}
-function prefs(){var d={lang:'si',voice:true,mem:true,hands:false};try{return Object.assign(d,JSON.parse(localStorage.getItem(KP)||'{}'))}catch(e){return d}}
-function savePrefs(){try{localStorage.setItem(KP,JSON.stringify(L.p))}catch(e){}}
-function loadH(){try{var h=JSON.parse(localStorage.getItem(KH)||'[]');return Array.isArray(h)?h:[]}catch(e){return[]}}
-function saveH(){if(!L.p.mem)return;try{localStorage.setItem(KH,JSON.stringify(L.h.slice(-40)))}catch(e){}}
-function state(s){if(!L||!L.R)return;L.R.className='ylv '+s;var t={idle:'Ready',listening:'Listening…',thinking:'Thinking…',speaking:'Speaking…'};var e=$('ylSt');if(e)e.textContent=t[s]||''}
-function cap(role,text){var e=$(role==='u'?'ylU':'ylY');if(e)e.textContent=text}
-function sys(){return'You are Yuki, a warm, playful anime-girl AI companion talking out loud with your close friend. Reply in 1 to 3 short, natural spoken sentences. No markdown, no lists, no headings. At most one emoji. Be caring and a little cheeky, never rude. Do not claim to be human. If your reply will be translated to Sinhala, keep the sentences short and simple.'}
-async function ask(text){state('thinking');var ctx=L.h.slice(-9,-1).map(function(m){return(m.r==='u'?'Friend: ':'Yuki: ')+m.t}).join('\n');
- var prompt=(ctx?'Conversation so far:\n'+ctx+'\n\n':'')+'Friend: '+text+'\nYuki:';
- if(typeof window.ycAsk!=='function')throw new Error('Yuki Chat is not ready yet');
- var r=await window.ycAsk(prompt,sys(),L.p.lang==='si');return String(r||'').replace(/^\s*Yuki:\s*/i,'').trim()}
-function speak(text,done){var sy=window.speechSynthesis;if(!L.p.voice||!sy||typeof SpeechSynthesisUtterance==='undefined'){done&&done();return}
- try{sy.cancel();var t=String(text).replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu,'').trim();if(!t){done&&done();return}
-  var go=function(){var u=new SpeechSynthesisUtterance(t);u.lang=L.p.lang==='si'?'si-LK':'en-US';u.rate=.95;u.pitch=1.1;
-   var vs=sy.getVoices?sy.getVoices():[],v=L.p.lang==='si'?vs.find(function(x){return/^si(-|_)/i.test(x.lang)}):(vs.find(function(x){return/^en(-|_)/i.test(x.lang)&&/google|natural|female/i.test(x.name)})||vs.find(function(x){return/^en(-|_)/i.test(x.lang)}));if(v)u.voice=v;
-   u.onstart=function(){state('speaking')};u.onend=function(){state('idle');done&&done()};u.onerror=function(){state('idle');try{toast('🔇 Voice playback failed. Check Android Text-to-speech settings.')}catch(e){}done&&done()};
-   sy.speak(u);setTimeout(function(){if(sy.paused)sy.resume()},250)};
-  if(sy.getVoices&&sy.getVoices().length)go();else{var d=false,f=function(){if(d)return;d=true;go()};try{sy.addEventListener('voiceschanged',f)}catch(e){}setTimeout(f,700)}
- }catch(e){done&&done()}}
-async function send(txt){txt=String(txt||'').trim();if(!txt||!L||L.busy)return;L.busy=true;var inp=$('ylIn');if(inp)inp.value='';cap('u',txt);L.h.push({r:'u',t:txt});
- var rep,bad=false;try{rep=await ask(txt)}catch(e){bad=true;rep='⚠️ '+((e&&e.message)||'Something went wrong')}
- if(!L||!L.R)return;L.busy=false;if(!bad&&rep)L.h.push({r:'y',t:rep});saveH();cap('y',rep||'…');
- if(bad||!rep){state('idle');return}
- speak(rep,function(){if(L&&L.R&&L.p.hands)listen()})}
-function listen(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){cap('y','🎤 Voice input needs Chrome with microphone permission. You can type below.');return}
- if(L.sr){try{L.sr.stop()}catch(e){}return}
- try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
- var sr=new SR(),got='';L.sr=sr;sr.lang=L.p.lang==='si'?'si-LK':'en-US';sr.interimResults=true;sr.continuous=false;sr.maxAlternatives=1;
- sr.onstart=function(){state('listening');var b=$('ylMic');if(b)b.classList.add('on')};
- sr.onresult=function(e){var t='';for(var k=0;k<e.results.length;k++)t+=e.results[k][0].transcript;got=t;var i=$('ylIn');if(i)i.value=t;cap('u',t)};
- sr.onerror=function(e){try{toast(e.error==='not-allowed'?'🎤 Allow microphone permission in Android settings':e.error==='language-not-supported'?'🎤 This phone cannot hear Sinhala. Switch to EN':'🎤 Could not hear clearly, try again')}catch(x){}};
- sr.onend=function(){if(!L)return;L.sr=null;var b=$('ylMic');if(b)b.classList.remove('on');if(!L.busy)state('idle');if(got.trim())send(got)};
- try{sr.start()}catch(e){L.sr=null}}
-function greet(){return L.p.lang==='si'?'හායි! මම Yuki ♡ අද කොහොමද?':'Hi! I am Yuki ♡ How is your day going?'}
-function menu(){var m=$('ylMn');if(!m)return;m.innerHTML='<div class="mh"><b>Yuki Live</b><button onclick="yLiveMenu()">✕</button></div>'
- +'<button onclick="yLiveTog(\'mem\')">🧠 Memory on this device<small>'+(L.p.mem?'On':'Off')+'</small></button>'
- +'<button onclick="yLiveTog(\'hands\')">🎧 Hands-free (listen after she talks)<small>'+(L.p.hands?'On':'Off')+'</small></button>'
- +'<button onclick="yLiveClear()">🗑️ Clear Live memory</button>'
- +'<small class="ylnote">AI keys are the same as Yuki Chat (Settings → Developer options).</small>'}
-window.yLiveOpen=function(){try{closeDropdownMenu()}catch(e){}if(L&&L.R)return;
- var art=window.YW_IMG||'',R=document.createElement('div');R.id='ylv';
- L={R:R,p:prefs(),h:loadH(),busy:false,sr:null};
- var sp='';for(var i=0;i<7;i++)sp+='<span style="left:'+(8+i*13)+'%;animation-delay:-'+(i*1.3)+'s">'+(i%2?'✿':'❄')+'</span>';
- R.innerHTML='<div class="ylbg" style="background-image:url('+art+')"></div><div class="ylsp">'+sp+'</div>'
-  +'<div class="ylt"><button class="yb" aria-label="Back" onclick="yLiveClose()">←</button><div class="ylti"><b>Yuki Live</b><small id="ylSt">Ready</small></div><button class="yb" id="ylLg" aria-label="Language" onclick="yLiveLang()"></button><button class="yb" id="ylVo" aria-label="Voice" onclick="yLiveVoice()"></button><button class="yb" aria-label="More" onclick="yLiveMenu()">⋯</button></div>'
-  +'<div class="ylstage"><div class="ylav">'+(art?'<img alt="" src="'+art+'">':'<div class="ylph">雪</div>')+'</div><div class="ylwv"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ylnm">Yuki ♡</div></div>'
-  +'<div class="ylcap"><div id="ylU"></div><div id="ylY"></div></div>'
-  +'<div class="ylbar"><button class="ylmic" id="ylMic" aria-label="Talk" onclick="yLiveMic()">🎤</button><input id="ylIn" autocomplete="off" placeholder="Talk or type to Yuki…" aria-label="Message Yuki"><button class="yls" aria-label="Send" onclick="yLiveSend()">➤</button></div>'
-  +'<div class="ylmn" id="ylMn"></div>';
- document.body.appendChild(R);document.body.style.overflow='hidden';
- var last=null;for(var k=L.h.length-1;k>=0;k--)if(L.h[k].r==='y'){last=L.h[k];break}
- cap('y',last?last.t:greet());
- $('ylIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();send(this.value)}});
- yLiveLabels();state('idle')};
-function labels(){var a=$('ylLg'),b=$('ylVo');if(a)a.textContent=L.p.lang==='si'?'සිං':'EN';if(b)b.textContent=L.p.voice?'🔊':'🔇'}
-window.yLiveLabels=labels;
-window.yLiveSend=function(){var i=$('ylIn');if(i)send(i.value)};
-window.yLiveMic=function(){if(L)listen()};
-window.yLiveLang=function(){if(!L)return;L.p.lang=L.p.lang==='si'?'en':'si';savePrefs();labels();try{toast(L.p.lang==='si'?'සිංහල ♡':'English ♡')}catch(e){}};
-window.yLiveVoice=function(){if(!L)return;L.p.voice=!L.p.voice;savePrefs();labels();if(!L.p.voice)try{speechSynthesis.cancel();state('idle')}catch(e){}};
-window.yLiveMenu=function(){var m=$('ylMn');if(!m)return;if(m.style.display==='block'){m.style.display='none';return}menu();m.style.display='block'};
-window.yLiveTog=function(k){if(!L)return;L.p[k]=!L.p[k];if(k==='mem'&&!L.p.mem)try{localStorage.removeItem(KH)}catch(e){}savePrefs();menu()};
-window.yLiveClear=function(){if(!L)return;L.h=[];try{localStorage.removeItem(KH)}catch(e){}cap('u','');cap('y',greet());try{toast('🗑️ Live memory cleared')}catch(e){}menu()};
-window.yLiveClose=function(){if(!L)return;try{if(L.sr)L.sr.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(L.R)L.R.remove();L=null;document.body.style.overflow=''};
-var st=document.createElement('style');st.textContent='#ylv{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;color:#fff;overflow:hidden;background:#0b0820;font-family:inherit}#ylv .ylbg{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(34px) saturate(1.3) brightness(.55);transform:scale(1.1)}#ylv>*:not(.ylbg){position:relative;z-index:1}#ylv button{border:0;font:inherit;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}'
-+'#ylv .ylt{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 6px}#ylv .ylti{flex:1;min-width:0;padding:0 4px}#ylv .ylti b{display:block;font-size:1.05rem}#ylv .ylti small{opacity:.75;font-size:.78rem}#ylv .yb{min-width:42px;height:42px;padding:0 10px;border-radius:50%;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-weight:700;display:flex;align-items:center;justify-content:center}'
-+'#ylv .ylstage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:4px 16px}#ylv .ylav{width:min(72vw,310px);aspect-ratio:3/4;max-height:100%;border-radius:34px;overflow:hidden;position:relative;border:3px solid rgba(255,255,255,.35);box-shadow:0 18px 50px rgba(120,80,255,.4);transition:box-shadow .3s,border-color .3s}#ylv .ylav img{width:100%;height:100%;object-fit:cover;object-position:14% 30%;animation:ylB 7s ease-in-out infinite}#ylv .ylph{width:100%;height:100%;display:grid;place-items:center;font-size:4rem;background:linear-gradient(135deg,#6366f1,#ec4899)}@keyframes ylB{0%,100%{transform:scale(1.04) translateY(0)}50%{transform:scale(1.1) translateY(-8px)}}'
-+'#ylv.speaking .ylav{border-color:#e9d5ff;animation:ylG .85s ease-in-out infinite}#ylv.listening .ylav{border-color:#7dd3fc;animation:ylL 1.1s ease-in-out infinite}#ylv.thinking .ylav{border-color:#fde68a;animation:ylT 1.6s ease-in-out infinite}@keyframes ylG{0%,100%{box-shadow:0 0 0 0 rgba(196,181,253,.0),0 18px 50px rgba(196,181,253,.45)}50%{box-shadow:0 0 0 12px rgba(196,181,253,.25),0 18px 60px rgba(236,72,153,.55)}}@keyframes ylL{0%,100%{box-shadow:0 0 0 0 rgba(125,211,252,0),0 18px 50px rgba(125,211,252,.4)}50%{box-shadow:0 0 0 14px rgba(125,211,252,.22),0 18px 60px rgba(125,211,252,.6)}}@keyframes ylT{0%,100%{box-shadow:0 18px 40px rgba(253,230,138,.25)}50%{box-shadow:0 18px 60px rgba(253,230,138,.6)}}'
-+'#ylv .ylwv{display:flex;align-items:flex-end;gap:5px;height:36px}#ylv .ylwv i{width:6px;height:6px;border-radius:3px;background:linear-gradient(#a78bfa,#f9a8d4);opacity:.7}#ylv.speaking .ylwv i,#ylv.listening .ylwv i{animation:ylW .7s ease-in-out infinite}#ylv .ylwv i:nth-child(2){animation-delay:.1s}#ylv .ylwv i:nth-child(3){animation-delay:.2s}#ylv .ylwv i:nth-child(4){animation-delay:.05s}#ylv .ylwv i:nth-child(5){animation-delay:.25s}#ylv .ylwv i:nth-child(6){animation-delay:.15s}#ylv .ylwv i:nth-child(7){animation-delay:.3s}@keyframes ylW{0%,100%{height:6px}50%{height:34px}}#ylv .ylnm{font-size:1.15rem;font-weight:800;letter-spacing:.3px}'
-+'#ylv .ylsp{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}#ylv .ylsp span{position:absolute;bottom:-20px;font-size:1.1rem;opacity:.0;animation:ylF 9s linear infinite;color:#fbcfe8}@keyframes ylF{0%{transform:translateY(0) rotate(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-90vh) rotate(260deg);opacity:0}}'
-+'#ylv .ylcap{padding:4px 18px 8px;text-align:center;min-height:92px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}#ylv #ylU{font-size:.85rem;opacity:.7;max-height:2.6em;overflow:hidden}#ylv #ylY{font-size:1.05rem;font-weight:600;line-height:1.4;max-height:6.4em;overflow:auto;background:rgba(255,255,255,.1);border-radius:18px;padding:10px 14px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}#ylv #ylY:empty,#ylv #ylU:empty{display:none}'
-+'#ylv .ylbar{display:flex;align-items:center;gap:8px;padding:6px 12px calc(12px + env(safe-area-inset-bottom,0px))}#ylv .ylbar input{flex:1;min-width:0;height:48px;border-radius:24px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;padding:0 16px;font:inherit;outline:none}#ylv .ylbar input::placeholder{color:rgba(255,255,255,.6)}#ylv .ylmic,#ylv .yls{width:54px;height:54px;border-radius:50%;flex:none;font-size:1.25rem;background:linear-gradient(135deg,#8b5cf6,#ec4899);box-shadow:0 8px 22px rgba(139,92,246,.5)}#ylv .yls{width:46px;height:46px;font-size:1.05rem;background:rgba(255,255,255,.18);box-shadow:none}#ylv .ylmic.on{background:linear-gradient(135deg,#38bdf8,#6366f1);animation:ylL 1.1s ease-in-out infinite}'
-+'#ylv .ylmn{display:none;position:absolute;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:5;background:rgba(20,14,44,.97);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:12px}#ylv .ylmn .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}#ylv .ylmn .mh button{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.14)}#ylv .ylmn>button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:12px;border-radius:14px;background:rgba(255,255,255,.08);margin-bottom:6px;font-size:.88rem}#ylv .ylmn small{color:#c4b5fd;font-weight:700}#ylv .ylmn .ylnote{display:block;color:rgba(255,255,255,.55);font-weight:400;font-size:.72rem;margin-top:4px}';
-document.head.appendChild(st);
-function mountL(){var m=document.getElementById('dropdownMenu');if(!m||m.querySelector('[data-ylive]'))return;var b=document.createElement('button');b.setAttribute('data-ylive','1');b.onclick=function(){yLiveOpen()};b.innerHTML='<span class="ddi">💙</span>Yuki Live';var ref=m.querySelector('[data-yjuke]')||m.querySelector('[data-ytier]');if(ref&&ref.parentNode)ref.parentNode.insertBefore(b,ref.nextSibling);else m.appendChild(b)}
-mountL();setTimeout(mountL,2000);setTimeout(mountL,5400);setTimeout(mountL,9000);
-})();
-</script>
+<!-- Yuki Live removed (v47.94): one-time cleanup of its saved chat and settings -->
+<script id="yuki-live-cleanup">try{localStorage.removeItem('yukiLiveHist_v1');localStorage.removeItem('yukiLivePrefs_v1')}catch(e){}</script>
 <!-- script 64: yuki-simple -->
 <script id="yuki-simple">/* v47.46 · simpler Home / Library / Profile: same features, less clutter (secondary parts fold away) */
 (function(){
