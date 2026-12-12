@@ -34,7 +34,7 @@ CHANGELOG: v47.64: studio search (Library matches studio; Discover looks up AniL
 <!-- head: anon -->
 <script>try{if(window.Capacitor||location.hostname==='localhost'){var _s=document.createElement('style');_s.id='yApkUi';_s.textContent='html:root{--yw:10px !important}*,*::before,*::after{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}body{background-attachment:scroll !important}.av.lg,.lvg,.lvg .sh,.lvg .tw,.lvu-in i,.dd.active .ddr i{animation:none !important}';document.head.appendChild(_s)}}catch(e){}</script>
 <!-- head: anon: OTA page swap is ON. While the downloaded copy loads in the iframe, a -->
-<script>window.YUKI_BUILD='47.99';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
+<script>window.YUKI_BUILD='48.01';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
 (function(){try{var B=window.YUKI_BUILD,o=localStorage.getItem('yukiOta_v1');if(!o)return;if(window.YUKI_OTA===false){localStorage.removeItem('yukiOta_v1');localStorage.removeItem('yukiOtaTry');return}var j=JSON.parse(o),n=+(localStorage.getItem('yukiOtaTry')||0);
 function c(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<4;i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y?1:-1}return 0}
 var d=c(j.build,B);if(d<=0){if(d<0)localStorage.removeItem('yukiOta_v1');return}
@@ -3028,7 +3028,17 @@ function fpParent(m){const h=fpParent0(m);if(h)return h;if(!m||m.category!=='mov
  if(r.pid||r.pn){const f=animeList.find(a=>a.category!=='movies'&&((r.pid&&+idOf(a)===+r.pid)||(r.pn&&nzw(a.name)===r.pn)));if(f)return f}
  return r.rt?{name:r.rt,virt:1}:null}
 let FPrun=0,FPt=0;
-async function fpAuto(){if(FPrun||typeof aq!=='function')return;FPrun=1;let changed=false,more=false;
+/* a WATCHED movie whose series is in the library is counted into that series automatically (same as pressing "Count it" in the series Details); the movie's own record is kept inside the extra so nothing is lost and it can be restored */
+function fpMerge(){let n=0;const L=animeList.slice();
+ for(const m of L){if(m.category!=='movies'||m.noMerge||!((Number(m.watched)||0)>0))continue;
+  const p=fpParent(m);if(!p||p.virt||p===m||p.category==='movies'||animeList.indexOf(p)<0)continue;
+  const id=+idOf(m)||0;if(!id)continue;p.extras=p.extras||[];if(p.extras.some(x=>+x.id===id))continue;
+  const rl=(p.related||[]).find(x=>+x.id===id)||{};p.extras.push({id:id,n:m.name,e:1,m:0,f:'Movie',t:'Movie',y:rl.y||undefined,src:JSON.parse(JSON.stringify(m))});
+  p.watched=(p.watched||0)+1;if(p.total>0)p.total+=1;
+  const k=animeList.indexOf(m);if(k>-1)animeList.splice(k,1);n++}
+ if(n){try{saveStorage()}catch(e){}try{toast('🔗 '+n+' movie'+(n>1?'s':'')+' counted into '+(n>1?'their series':'its series'))}catch(e){}try{render()}catch(e){}}
+ return n}
+async function fpAuto(){try{fpMerge()}catch(e){}if(FPrun||typeof aq!=='function')return;FPrun=1;let changed=false,more=false;
  try{const WEEK=7*864e5,libId=new Map(),libNm=new Map();
   animeList.forEach(a=>{if(a.category==='movies')return;const x=+idOf(a);if(x)libId.set(x,a);[a.name,a.alt].filter(Boolean).forEach(n=>libNm.set(nzw(n),a))});
   const todo=animeList.filter(a=>{if(a.category!=='movies')return false;const e=FPM[fpKey(a)];if(e&&e.rt&&e.t&&e.n!==animeList.length&&Date.now()-e.t>36e5)return true;return !fpParent(a)&&!(e&&e.t&&Date.now()-e.t<WEEK)}).slice(0,10);more=todo.length>=10;
@@ -3048,7 +3058,7 @@ async function fpAuto(){if(FPrun||typeof aq!=='function')return;FPrun=1;let chan
    if(found){FPM[key]={pid:+idOf(found)||0,pn:nzw(found.name)};changed=true}else FPM[key]={t:Date.now(),rt:firstRel,n:animeList.length};
    fpSave()}
  }catch(e){}
- FPrun=0;if(changed){try{if(typeof render==='function')render()}catch(e){}}if(more)setTimeout(fpSoon,4000)}
+ FPrun=0;try{fpMerge()}catch(e){}if(changed){try{if(typeof render==='function')render()}catch(e){}}if(more)setTimeout(fpSoon,4000)}
 function fpSoon(){clearTimeout(FPt);FPt=setTimeout(fpAuto,2500)}
 setTimeout(fpSoon,8000);
 /* a solo movie that is part of a library series: same slim row as other franchise movies, keeps its own watched button */
@@ -3351,7 +3361,7 @@ function xAdd(b){const o=$('xO');if(o)o.remove();closeDetailsModal();openAddModa
 const xBtn=(n,i,o)=>`<button class="btn xa${o?' xopt':''}" data-n="${esc(n)}" data-i="${i}" onclick="xAdd(this)">＋ Add</button>`;
 const xe=a=>(a.extras||[]).reduce((t,x)=>t+(x.e||0),0),xh=a=>(a.extras||[]).reduce((t,x)=>t+Math.max(0,(x.m||0)-(x.e||0)*durOf(a)),0)/60;
 const xCnt=(n,i,e,m,on,f)=>`<button class="btn xa xopt${on?' xdone':''}" data-n="${esc(n)}" data-i="${i}" data-e="${e}" data-m="${m}" data-f="${f||''}" onclick="xExtra(this)">${on?'✓ Counted':'＋ Count it'}</button>`;
-function xExtra(b){const a=animeList[detailIndex];if(!a)return;a.extras=a.extras||[];const i=+b.dataset.i,e=+b.dataset.e||1,k=a.extras.findIndex(x=>x.id===i);if(k>=0){a.extras.splice(k,1);a.watched=Math.max(0,(a.watched||0)-e);if(a.total>0)a.total=Math.max(0,a.total-e);b.classList.remove('xdone');b.textContent='＋ Count it'}else{a.extras.push({id:i,n:b.dataset.n,e,m:+b.dataset.m||0,f:b.dataset.f||''});a.watched=(a.watched||0)+e;if(a.total>0)a.total+=e;b.classList.add('xdone');b.textContent='✓ Counted'}if(!a.extras.length)delete a.extras;saveStorage();render();openDetailsModal(detailIndex)}
+function xExtra(b){const a=animeList[detailIndex];if(!a)return;a.extras=a.extras||[];const i=+b.dataset.i,e=+b.dataset.e||1,k=a.extras.findIndex(x=>x.id===i);if(k>=0){const ex0=a.extras[k];if(ex0&&ex0.src&&!animeList.some(y=>y.category==='movies'&&+idOf(y)===+ex0.id)){ex0.src.noMerge=true;animeList.push(ex0.src)}a.extras.splice(k,1);a.watched=Math.max(0,(a.watched||0)-e);if(a.total>0)a.total=Math.max(0,a.total-e);b.classList.remove('xdone');b.textContent='＋ Count it'}else{a.extras.push({id:i,n:b.dataset.n,e,m:+b.dataset.m||0,f:b.dataset.f||''});a.watched=(a.watched||0)+e;if(a.total>0)a.total+=e;b.classList.add('xdone');b.textContent='✓ Counted'}if(!a.extras.length)delete a.extras;saveStorage();render();openDetailsModal(detailIndex)}
 const inLib=(n,id)=>animeList.some(y=>(id&&+idOf(y)===+id)||[y.name,y.alt].some(t=>t&&t.toLowerCase()===n.toLowerCase()));
 async function xTrailer(){const a=animeList[detailIndex];if(!a)return;const w=window.open('about:blank','_blank');const id=await alId(a);let t=null;if(id)t=(await aq('query($id:Int){Media(id:$id){trailer{id site}}}',{id}))?.data?.Media?.trailer;const u=t&&t.site==='youtube'?'https://www.youtube.com/watch?v='+t.id:'https://www.youtube.com/results?search_query='+encodeURIComponent((a.alt||a.name)+' anime trailer');if(w)w.location=u;else openX('▶️ Trailer',`<a class="ext" href="${esc(u)}" target="_blank" rel="noopener">▶️ Open trailer</a>`)}
 async function xChars(){const a=animeList[detailIndex];if(!a)return;xLoad('👥 Characters');const id=await alId(a);const m=id&&(await aq('query($id:Int){Media(id:$id){characters(sort:[ROLE,RELEVANCE],perPage:12){edges{role node{name{full}image{medium}}voiceActors(language:JAPANESE){name{full}}}}}}',{id}))?.data?.Media;const E=m?.characters?.edges||[];openX('👥 Characters',E.length?E.map(e=>xRow(e.node.image?.medium,e.node.name.full,(e.role==='MAIN'?'Main':'Supporting')+(e.voiceActors?.[0]?' · CV: '+e.voiceActors[0].name.full:''))).join(''):'<div class="loader">Nothing found.</div>')}
