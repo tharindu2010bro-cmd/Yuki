@@ -1,7 +1,9 @@
 {
-  "v": 51,
+  "v": 52,
   "sources": {
-    "off": [],
+    "off": [
+      "AnimeThemes"
+    ],
     "order": [
       "AniList",
       "Jikan",
@@ -18,13 +20,13 @@
   },
   "proxy": "https://yukiant.brotharu292.workers.dev",
   "notice": {
-    "id": "1850725664",
+    "id": "2078382249",
     "title": "New update",
-    "text": "Junkbox with background play",
+    "text": "",
     "url": ""
   },
   "app": {
-    "build": "47.51",
+    "build": "48.03",
     "url": "https://tharindu2010bro-cmd.github.io/Yuki/yuki-apk-download.html"
   }
 }
