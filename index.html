@@ -34,7 +34,7 @@ CHANGELOG: v47.64: studio search (Library matches studio; Discover looks up AniL
 <!-- head: anon -->
 <script>try{if(window.Capacitor||location.hostname==='localhost'){var _s=document.createElement('style');_s.id='yApkUi';_s.textContent='html:root{--yw:10px !important}*,*::before,*::after{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}body{background-attachment:scroll !important}.av.lg,.lvg,.lvg .sh,.lvg .tw,.lvu-in i,.dd.active .ddr i{animation:none !important}';document.head.appendChild(_s)}}catch(e){}</script>
 <!-- head: anon: OTA page swap is ON. While the downloaded copy loads in the iframe, a -->
-<script>window.YUKI_BUILD='48.01';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
+<script>window.YUKI_BUILD='48.02';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
 (function(){try{var B=window.YUKI_BUILD,o=localStorage.getItem('yukiOta_v1');if(!o)return;if(window.YUKI_OTA===false){localStorage.removeItem('yukiOta_v1');localStorage.removeItem('yukiOtaTry');return}var j=JSON.parse(o),n=+(localStorage.getItem('yukiOtaTry')||0);
 function c(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<4;i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y?1:-1}return 0}
 var d=c(j.build,B);if(d<=0){if(d<0)localStorage.removeItem('yukiOta_v1');return}
@@ -3032,8 +3032,8 @@ let FPrun=0,FPt=0;
 function fpMerge(){let n=0;const L=animeList.slice();
  for(const m of L){if(m.category!=='movies'||m.noMerge||!((Number(m.watched)||0)>0))continue;
   const p=fpParent(m);if(!p||p.virt||p===m||p.category==='movies'||animeList.indexOf(p)<0)continue;
-  const id=+idOf(m)||0;if(!id)continue;p.extras=p.extras||[];if(p.extras.some(x=>+x.id===id))continue;
-  const rl=(p.related||[]).find(x=>+x.id===id)||{};p.extras.push({id:id,n:m.name,e:1,m:0,f:'Movie',t:'Movie',y:rl.y||undefined,src:JSON.parse(JSON.stringify(m))});
+  let id=+idOf(m)||0;const nms=[m.name,m.alt].filter(Boolean).map(nzw),rl=(p.related||[]).find(x=>(id&&+x.id===id)||nms.indexOf(nzw(x.n))>-1)||{};if(!id)id=+rl.id||0;if(!id)continue;p.extras=p.extras||[];if(p.extras.some(x=>+x.id===id))continue;
+  p.extras.push({id:id,n:m.name,e:1,m:0,f:'Movie',t:'Movie',y:rl.y||undefined,src:JSON.parse(JSON.stringify(m))});
   p.watched=(p.watched||0)+1;if(p.total>0)p.total+=1;
   const k=animeList.indexOf(m);if(k>-1)animeList.splice(k,1);n++}
  if(n){try{saveStorage()}catch(e){}try{toast('🔗 '+n+' movie'+(n>1?'s':'')+' counted into '+(n>1?'their series':'its series'))}catch(e){}try{render()}catch(e){}}
