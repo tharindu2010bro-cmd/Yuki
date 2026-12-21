@@ -105,20 +105,20 @@ jobs:
         run: python3 widget.py
 
       - name: Music notification with controls (previous / play / next on the lock screen)
-        continue-on-error: true
         run: python3 media.py
 
       - name: Picture-in-picture (native, lets the video player float over other apps)
-        continue-on-error: true
         run: python3 pip.py
 
-      - name: Check that optional native features were really added
+      - name: Stop the build if a native feature is missing
         run: |
           J=android/app/src/main/java
-          check() { if grep -rqs -- "$2" $3; then echo "OK: $1"; else echo "::warning::$1 is MISSING from this APK"; echo "- MISSING: $1" >> "$GITHUB_STEP_SUMMARY"; fi; }
+          missing=0
+          check() { if grep -rqs -- "$2" $3; then echo "OK: $1"; else echo "::error::$1 is MISSING from this APK"; echo "- MISSING: $1" >> "$GITHUB_STEP_SUMMARY"; missing=1; fi; }
           check "Media notification controls" "MediaStyle" $J
           check "Picture-in-picture code" "YukiPipBridge" $J
           check "Picture-in-picture manifest flag" "supportsPictureInPicture" android/app/src/main/AndroidManifest.xml
+          exit $missing
 
       - name: Version code (each build is newer, so installing over the old app works)
         run: |
