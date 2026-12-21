@@ -92,5 +92,14 @@ function cut(text, from, to) {
     assert(/Could not download/.test(low.text));
   });
 
+  await test('service worker only deletes old Yuki caches', async () => {
+    const on = {}, gone = [];
+    const ctx = { self: { addEventListener: (n, f) => { on[n] = f; }, clients: { claim() {} } },
+      caches: { keys: async () => ['yuki-sw-v1', 'yuki-sw-v3', 'yuki-img-v1', 'other-project'], delete: async n => gone.push(n) } };
+    vm.runInNewContext(read('sw.js'), ctx);
+    let wait; on.activate({ waitUntil: p => { wait = p; } }); await wait;
+    assert.strictEqual(gone.join(), 'yuki-sw-v1');
+  });
+
   process.exit(failed ? 1 : 0);
 })();
