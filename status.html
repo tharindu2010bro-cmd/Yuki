@@ -68,6 +68,7 @@ input{width:100%;margin:10px 0 6px;padding:11px 12px;border-radius:12px;border:1
 <div class="card" style="padding:14px">
  <input id="ghr" aria-label="GitHub repo" placeholder="owner/repo" autocomplete="off">
  <input id="ght" type="password" aria-label="GitHub token" placeholder="GitHub token (for one-tap publish)" autocomplete="off">
+ <label><input type="checkbox" id="ghk" style="width:auto;margin:0"> Remember token on this device (untick on a shared phone)</label>
  <input id="ntt" aria-label="Notice title" placeholder="Notice title (optional)">
  <input id="ntx" aria-label="Notice text" placeholder="Notice text (optional)">
  <input id="ntu" aria-label="Notice link" placeholder="Notice link (optional)">
@@ -90,7 +91,7 @@ input{width:100%;margin:10px 0 6px;padding:11px 12px;border-radius:12px;border:1
 <div class="card" style="padding:14px">
  <input id="upf" type="file" multiple aria-label="Files to upload">
  <input id="upd" aria-label="Folder in repo" placeholder="Folder in repo (empty = main folder)" autocapitalize="off" spellcheck="false">
- <label><input type="checkbox" id="upm" checked style="width:auto;margin:0"> Upload to main (live app). Unticked = draft branch "yuki-edit"</label>
+ <label><input type="checkbox" id="upm" style="width:auto;margin:0"> Upload to main (live app). Unticked = draft branch "yuki-edit"</label>
  <p id="ups" class="note" style="margin:6px 0 0;white-space:pre-line" role="status">Pick one or more files of any type. A file with the same name in the repo is replaced.</p>
 </div>
 <div class="bar" style="margin-top:12px"><button id="upb" type="button">Upload to host</button></div>
@@ -171,6 +172,7 @@ function upload(){var files=[].slice.call(el('upf').files),o=el('ups'),main=el('
  if(!files.length){o.textContent='Pick a file first.';return}
  var names=files.map(target);
  if(names.some(function(n,i){return names.indexOf(n)!==i})){o.textContent='Two files would get the same name. Upload them one at a time.';return}
+ if(names.some(function(n){return /(^|\/)(\.github|workflows)(\/|$)/i.test(n)})){o.textContent='Workflow files cannot be uploaded from here. Edit them on github.com (no extra token permission needed).';return}
  cred();
  function one(i){if(i>=files.length){o.textContent='Uploaded to '+branch+':\n'+done.join('\n')+(main?'':'\nMerge '+DRAFT+' into main on GitHub to make it live.');return}
   now=names[i];o.textContent='Uploading '+now+'…';var path='/contents/'+now.split('/').map(encodeURIComponent).join('/');
@@ -396,9 +398,13 @@ document.getElementById('dis').onclick=function(){
  P.off=off;saveP();this.textContent=off.length?'Turned off '+off.length+' ✓':'Nothing is down ✓';var b=this;setTimeout(function(){b.textContent='Turn off down sources'},2500)};
 document.getElementById('rst').onclick=function(){lsSet('yukiCmd_v1','reset'+Date.now());var b=this;b.textContent='Sent ✓';setTimeout(function(){b.textContent='Reset app’s dead-host cache'},2500)};
 function $(i){return document.getElementById(i)}
-$('ghr').value=lsGet('yukiGhRepo')||'tharindu2010bro-cmd/Yuki';$('ght').value=lsGet('yukiGhToken')||'';
+$('ghr').value=lsGet('yukiGhRepo')||'tharindu2010bro-cmd/Yuki';$('ght').value=lsGet('yukiGhToken')||'';$('ghk').checked=!!$('ght').value;
+/* the token is kept only while "Remember" is ticked */
+function keepToken(){var v=$('ghk').checked?$('ght').value.trim():'';try{if(v)localStorage.setItem('yukiGhToken',v);else localStorage.removeItem('yukiGhToken')}catch(e){}}
+$('bld').oninput=function(){this.dataset.typed='1'};
+$('ghk').onchange=keepToken;$('ght').oninput=keepToken;
 function hostUrl(){var p=$('ghr').value.trim().split('/');return 'https://'+(p[0]||'').toLowerCase()+'.github.io/'+(p[1]||'')+'/'}
-fetch(hostUrl()+'index.html?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(x){var m=/YUKI_BUILD='([^']+)'/.exec(x);if(m){liveBuild=m[1];setHostLine();if(!$('bld').value)$('bld').value=m[1]}}).catch(function(){});
+fetch(hostUrl()+'index.html?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(x){var m=/YUKI_BUILD='([^']+)'/.exec(x);if(m){liveBuild=m[1];setHostLine();if(!$('bld').dataset.typed)$('bld').value=m[1]}/* the hosted page wins over an old config value */}).catch(function(){});
 function hash(x){var h=0;for(var i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))|0;return String(h)}
 function cfg(old){
  var c={};Object.keys(old||{}).forEach(function(k){c[k]=old[k]});
@@ -457,7 +463,7 @@ $('pub').onclick=function(){
  var mnv=$('mnb').value.trim();
  if(mnv&&liveBuild&&cv(mnv,liveBuild)>0&&!confirm('Minimum build '+mnv+' is higher than the app on the host (v'+liveBuild+'). Every app will be locked with no update to download. Publish anyway?'))return;
  if($('mtOn').checked&&!confirm('Maintenance mode is ON. The app will be locked for everyone. Publish anyway?'))return;
- lsSet('yukiGhRepo',rp);lsSet('yukiGhToken',tk);out.textContent='Publishing…';
+ lsSet('yukiGhRepo',rp);keepToken();out.textContent='Publishing…';
  oldCfg(function(old){
   var c=cfg(old),u='https://api.github.com/repos/'+rp+'/contents/yuki-config.json',hd={Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'};
   fetch(u,{headers:hd}).then(function(r){return r.ok?r.json():{}}).then(function(f){
