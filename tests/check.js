@@ -101,5 +101,18 @@ function cut(text, from, to) {
     assert.strictEqual(gone.join(), 'yuki-sw-v1');
   });
 
+  await test('status page writes the sha256 of the hosted build into the config', async () => {
+    const page = read('status.html'), body = Buffer.from("<script>window.YUKI_BUILD='9.1'</script>");
+    const note = {};
+    const ctx = { fetch: async () => ({ ok: true, arrayBuffer: async () => new Uint8Array(body).buffer }),
+      hostUrl: () => '', $: () => note, crypto: require('crypto').webcrypto, TextDecoder, Uint8Array, Error, Array, Date };
+    vm.runInNewContext(cut(page, 'function seal(c,cb){', 'function oldCfg(cb){'), ctx);
+    const c = await new Promise(r => ctx.seal({ app: { build: '9.1' } }, r));
+    assert.strictEqual(c.app.sha256, require('crypto').createHash('sha256').update(body).digest('hex'));
+    ctx.seal({ app: { build: '9.2' } }, () => assert.fail('wrong build was published'));
+    await new Promise(r => setTimeout(r, 20));
+    assert(/Not published/.test(note.textContent));
+  });
+
   process.exit(failed ? 1 : 0);
 })();
