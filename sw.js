@@ -3,7 +3,7 @@
    - images / fonts / scripts: saved on first view, served instantly after */
 const V='yuki-sw-v3',IMG='yuki-img-v1',MAXIMG=200;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(['./','./index.html'])).then(()=>self.skipWaiting()).catch(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('yuki-')&&n!==V&&n!==IMG)/* github.io is shared: never touch other projects' caches */.map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>/^yuki-(sw|img)-v\d+$/.test(n)&&n!==V&&n!==IMG)/* github.io is shared: never touch other projects' caches */.map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 const trim=async()=>{try{const c=await caches.open(IMG),k=await c.keys();if(k.length>MAXIMG)await Promise.all(k.slice(0,k.length-MAXIMG).map(x=>c.delete(x)))}catch(e){}};
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
