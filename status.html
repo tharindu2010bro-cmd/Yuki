@@ -417,6 +417,15 @@ function cfg(old){
  if($('mtOn').checked)c.maintenance={on:true,title:$('mtt').value.trim()||'Under maintenance',text:$('mtx').value.trim()||'Yuki will be back soon.'};
  c.flags={ai:$('fAi').checked,news:$('fNw').checked,quiz:$('fQz').checked};
  return c}
+/* the app refuses an update unless app.sha256 matches the hosted index.html, so it is computed from that file every time */
+function seal(c,cb){
+ if(!c.app||!c.app.build){cb(c);return}
+ fetch(hostUrl()+'index.html?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()}).then(function(buf){
+  var m=/YUKI_BUILD='([^']+)'/.exec(new TextDecoder().decode(buf));
+  if(!m||m[1]!==c.app.build)throw new Error('the hosted index.html is build '+(m?m[1]:'unknown')+', not '+c.app.build+'. Wait a minute after uploading, then try again');
+  return crypto.subtle.digest('SHA-256',buf)
+ }).then(function(h){c.app.sha256=Array.prototype.map.call(new Uint8Array(h),function(x){return ('0'+x.toString(16)).slice(-2)}).join('');cb(c)})
+ .catch(function(e){$('pubst').textContent='Not published: '+e.message+'.'})}
 function oldCfg(cb){fetch(hostUrl()+'yuki-config.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{v:0}}).catch(function(){return {v:0}}).then(cb)}
 oldCfg(function(o){
  if(o.flags){$('fAi').checked=o.flags.ai!==false;$('fNw').checked=o.flags.news!==false;$('fQz').checked=o.flags.quiz!==false}
@@ -453,9 +462,9 @@ alr.onchange=function(){lsSet('yuki-status-alert',alr.checked?'1':'0');if(alr.ch
 $('tst').onclick=function(){var was=alr.checked;alr.checked=true;alertMe('This is a test alert',1);alr.checked=was};
 function cv(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<4;i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y?1:-1}return 0}
 function b64(buf){var u=new Uint8Array(buf),t='';for(var i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t)}
-$('dl').onclick=function(){oldCfg(function(old){
- if(nat('downloadDataUri')){var js=JSON.stringify(cfg(old),null,2);callA('downloadDataUri','data:application/json;base64,'+btoa(unescape(encodeURIComponent(js))),'yuki-config.json','application/json');$('pubst').textContent='Download started. Upload it to the repo root as yuki-config.json.';return}
- var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg(old),null,2)],{type:'application/json'}));a.download='yuki-config.json';a.click();$('pubst').textContent='Downloaded. Upload it to the repo root as yuki-config.json.'})};
+$('dl').onclick=function(){oldCfg(function(old){seal(cfg(old),function(c){
+ if(nat('downloadDataUri')){var js=JSON.stringify(c,null,2);callA('downloadDataUri','data:application/json;base64,'+btoa(unescape(encodeURIComponent(js))),'yuki-config.json','application/json');$('pubst').textContent='Download started. Upload it to the repo root as yuki-config.json.';return}
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(c,null,2)],{type:'application/json'}));a.download='yuki-config.json';a.click();$('pubst').textContent='Downloaded. Upload it to the repo root as yuki-config.json.'})})};
 $('pub').onclick=function(){
  var tk=$('ght').value.trim(),rp=$('ghr').value.trim(),out=$('pubst');
  if(!tk||rp.indexOf('/')<1){out.textContent='Add the repo and a GitHub token first, or use Download config.';return}
@@ -463,13 +472,13 @@ $('pub').onclick=function(){
  if(mnv&&liveBuild&&cv(mnv,liveBuild)>0&&!confirm('Minimum build '+mnv+' is higher than the app on the host (v'+liveBuild+'). Every app will be locked with no update to download. Publish anyway?'))return;
  if($('mtOn').checked&&!confirm('Maintenance mode is ON. The app will be locked for everyone. Publish anyway?'))return;
  lsSet('yukiGhRepo',rp);keepToken();out.textContent='Publishing…';
- oldCfg(function(old){
-  var c=cfg(old),u='https://api.github.com/repos/'+rp+'/contents/yuki-config.json',hd={Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'};
+ oldCfg(function(old){seal(cfg(old),function(c){
+  var u='https://api.github.com/repos/'+rp+'/contents/yuki-config.json',hd={Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'};
   fetch(u,{headers:hd}).then(function(r){return r.ok?r.json():{}}).then(function(f){
    var b={message:'Yuki config v'+c.v,content:btoa(unescape(encodeURIComponent(JSON.stringify(c,null,2))))};if(f.sha)b.sha=f.sha;
    return fetch(u,{method:'PUT',headers:hd,body:JSON.stringify(b)})
   }).then(function(r){return r.ok?'Published v'+c.v+'. GitHub Pages can take about a minute.':r.json().then(function(j){return 'Failed: '+(j.message||r.status)})})
-  .then(function(m){out.textContent=m;setTimeout(runAll,90000)}).catch(function(e){out.textContent='Failed: '+e.message})})};
+  .then(function(m){out.textContent=m;setTimeout(runAll,90000)}).catch(function(e){out.textContent='Failed: '+e.message})})})};
 runAll();
 })();
 </script>
