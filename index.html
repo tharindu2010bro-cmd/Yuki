@@ -34,7 +34,7 @@ CHANGELOG: v47.64: studio search (Library matches studio; Discover looks up AniL
 <!-- head: anon -->
 <script>try{if(window.Capacitor||location.hostname==='localhost'){var _s=document.createElement('style');_s.id='yApkUi';_s.textContent='html:root{--yw:10px !important}*,*::before,*::after{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}body{background-attachment:scroll !important}.av.lg,.lvg,.lvg .sh,.lvg .tw,.lvu-in i,.dd.active .ddr i{animation:none !important}';document.head.appendChild(_s)}}catch(e){}</script>
 <!-- head: anon: OTA page swap is ON. While the downloaded copy loads in the iframe, a -->
-<script>window.YUKI_BUILD='48.05';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
+<script>window.YUKI_BUILD='48.06';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
 (function(){try{var B=window.YUKI_BUILD,o=localStorage.getItem('yukiOta_v1');if(!o)return;if(window.YUKI_OTA===false){localStorage.removeItem('yukiOta_v1');localStorage.removeItem('yukiOtaTry');return}var j=JSON.parse(o),n=+(localStorage.getItem('yukiOtaTry')||0);
 function c(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<4;i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y?1:-1}return 0}
 var d=c(j.build,B);if(d<=0){if(d<0)localStorage.removeItem('yukiOta_v1');return}
@@ -3552,7 +3552,7 @@ async function sched(){
   if(!its.length&&airing.length){slog('native sync: show ids not loaded yet, kept the previous alerts');return}
   const old=ld();if(old.length){try{await TO(ln.cancel({notifications:old.map(id=>({id}))}),6000)}catch(e){}sv([])}
   const r=await TO(YS.configure({enabled:true,items:JSON.stringify(its)}),8000);
-  let st='';try{const q=await TO(YS.status(),3000);st=q.last?' · last background refresh '+new Date(q.last).toLocaleString():' · no background refresh yet'}catch(e){}
+  let st='';try{const q=await TO(YS.status(),3000);st=(q.last?' · last background refresh '+new Date(q.last).toLocaleString():' · no background refresh yet')+(q.error?' · last error: '+q.error:'')}catch(e){}
   slog('native background sync · '+its.length+' shows · '+(r&&r.armed)+' alerts armed'+st);return
  }catch(e){slog('native sync failed, using in-app alerts: '+(e&&e.message||e))}}
  const now=Date.now(),H=7*864e5;
@@ -8059,11 +8059,27 @@ window.open=function(u,t,f){
 function pl(){try{var C=(window.yNativeNotif&&window.yNativeNotif.cap&&window.yNativeNotif.cap())||window.Capacitor||(window.top&&window.top.Capacitor)||null;return C&&C.Plugins&&C.Plugins.YukiAudio||null}catch(e){return null}}
 var M=window.yMedia={ctl:null,_on:0,_own:'',_t:0,_s:0,_reg:0,_k:'',
  _send:function(playing,title,text){var P=pl();if(!P)return;var k=(playing?1:0)+'|'+title+'|'+text;if(k===M._k)return;M._k=k;
-  try{if(!M._reg&&P.addListener){M._reg=1;P.addListener('mediaAction',function(e){var c=M.ctl,a=e&&e.action;if(c&&a&&c[a])try{c[a]()}catch(x){}})}}catch(e){}
-  try{P.start({title:title||'Yuki',text:text||'',playing:!!playing})}catch(e){}},
+  try{if(!M._reg&&P.addListener){M._reg=1;P.addListener('mediaAction',function(e){var c=M.ctl,a=e&&e.action;if(a==='stop'){try{c&&c.pause&&c.pause()}catch(x){}M.end();return}if(c&&a&&c[a])try{c[a]()}catch(x){}})}}catch(e){}
+  var bad=function(e){M._k='';try{yLog(e)}catch(x){console.warn(e)}};try{Promise.resolve(P.start({title:title||'Yuki',text:text||'',playing:!!playing})).catch(bad)}catch(e){bad(e)}},
  playing:function(title,text,ctl,own){clearTimeout(M._t);clearTimeout(M._s);M.ctl=ctl||M.ctl;M._own=own||M._own;M._on=1;M._send(true,title,text)},
  paused:function(title,text){clearTimeout(M._t);M._t=setTimeout(function(){if(!M._on)return;M._send(false,title,text);clearTimeout(M._s);M._s=setTimeout(function(){M.end()},15*60000)},700)},
- end:function(){clearTimeout(M._t);clearTimeout(M._s);var P=pl();M._on=0;M._k='';M._own='';M.ctl=null;if(P)try{P.stop()}catch(e){}}};
+ end:function(){clearTimeout(M._t);clearTimeout(M._s);var P=pl();M._on=0;M._k='';M._own='';M.ctl=null;if(P)try{Promise.resolve(P.stop()).catch(function(e){console.warn(e)})}catch(e){}}};
+})();
+</script>
+<style id="yuki-pip-css">body.ypip .ypipa{transform:none!important;filter:none!important;backdrop-filter:none!important;contain:none!important;animation:none!important;overflow:visible!important;z-index:2147483646!important}
+body.ypip video.ypipv{position:fixed!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;object-fit:contain!important;background:#000!important;z-index:2147483646!important;border-radius:0!important}</style>
+<script id="yuki-pip-bridge">/* v48.06 · tells the APK (pip.py) when a video is playing, so leaving the app opens a floating window */
+(function(){
+var cur=null;
+function set(on){try{if(window.YukiPip)window.YukiPip.setPip(on,on?cur.videoWidth:16,on?cur.videoHeight:9)}catch(e){console.warn(e)}}
+document.addEventListener('playing',function(e){var v=e.target;if(v&&v.tagName==='VIDEO'&&v.videoWidth){cur=v;set(true)}},true);
+['pause','ended','emptied'].forEach(function(n){document.addEventListener(n,function(e){if(e.target===cur)set(false)},true)});
+/* the player can be removed from the page without firing pause */
+setInterval(function(){if(cur&&!cur.isConnected){set(false);cur=null}},2000);
+function mode(on){document.querySelectorAll('.ypipv,.ypipa').forEach(function(x){x.classList.remove('ypipv','ypipa')});
+ var on2=!!(on&&cur&&cur.isConnected);document.body.classList.toggle('ypip',on2);if(!on2)return;
+ cur.classList.add('ypipv');for(var p=cur.parentElement;p&&p!==document.body;p=p.parentElement)p.classList.add('ypipa')}
+window.yMxPipMode=mode;try{if(window.top!==window)window.top.yMxPipMode=mode}catch(e){}
 })();
 </script>
 <script id="yuki-lay-init">/* v48.04 Library layout: Grid (big cards) or List (compact rows, like the older look) */
