@@ -87,7 +87,7 @@ public class YukiAudioService extends Service {
                     else if (a.equals(A_PAUSE)) YukiAudioPlugin.send("pause");
                     else if (a.equals(A_NEXT)) YukiAudioPlugin.send("next");
                     else if (a.equals(A_PREV)) YukiAudioPlugin.send("prev");
-                    else if (a.equals(A_STOP)) { YukiAudioPlugin.send("pause"); stopSelf(); }
+                    else if (a.equals(A_STOP)) { YukiAudioPlugin.send("stop"); stopSelf(); }
                 }
             };
             IntentFilter f = new IntentFilter();
@@ -178,7 +178,10 @@ public class YukiAudioService extends Service {
                 lock.release();
             }
             running = true;
-        } catch (Throwable t3) { }
+        } catch (Throwable t3) {
+            android.util.Log.e("YukiAudio", "notification failed", t3);
+            if (!running) stopSelf();
+        }
     }
 
     @Override
@@ -242,14 +245,22 @@ public class YukiAudioPlugin extends Plugin {
                 if (Build.VERSION.SDK_INT >= 26) getContext().startForegroundService(i);
                 else getContext().startService(i);
             }
-        } catch (Throwable t) { }
-        call.resolve();
+            call.resolve();
+        } catch (Throwable t) {
+            android.util.Log.e("YukiAudio", "start failed", t);
+            call.reject("media start failed: " + t);
+        }
     }
 
     @PluginMethod
     public void stop(PluginCall call) {
-        try { getContext().stopService(new Intent(getContext(), YukiAudioService.class)); } catch (Throwable t) { }
-        call.resolve();
+        try {
+            getContext().stopService(new Intent(getContext(), YukiAudioService.class));
+            call.resolve();
+        } catch (Throwable t) {
+            android.util.Log.e("YukiAudio", "stop failed", t);
+            call.reject("media stop failed: " + t);
+        }
     }
 }
 '''.replace('__PKG__', PKG)
