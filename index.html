@@ -34,7 +34,7 @@ CHANGELOG: v47.64: studio search (Library matches studio; Discover looks up AniL
 <!-- head: anon -->
 <script>try{if(window.Capacitor||location.hostname==='localhost'){var _s=document.createElement('style');_s.id='yApkUi';_s.textContent='html:root{--yw:10px !important}*,*::before,*::after{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}body{background-attachment:scroll !important}.av.lg,.lvg,.lvg .sh,.lvg .tw,.lvu-in i,.dd.active .ddr i{animation:none !important}';document.head.appendChild(_s)}}catch(e){}</script>
 <!-- head: anon: OTA page swap is ON. While the downloaded copy loads in the iframe, a -->
-<script>window.YUKI_BUILD='48.06';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
+<script>window.YUKI_BUILD='48.07';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
 (function(){try{var B=window.YUKI_BUILD,o=localStorage.getItem('yukiOta_v1');if(!o)return;if(window.YUKI_OTA===false){localStorage.removeItem('yukiOta_v1');localStorage.removeItem('yukiOtaTry');return}var j=JSON.parse(o),n=+(localStorage.getItem('yukiOtaTry')||0);
 function c(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<4;i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y?1:-1}return 0}
 var d=c(j.build,B);if(d<=0){if(d<0)localStorage.removeItem('yukiOta_v1');return}
@@ -3155,7 +3155,10 @@ async function downloadBackup(mode){
 try{toast('💾 Saving backup…')}catch(_){}
 const T=(p,ms)=>Promise.race([Promise.resolve(p),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
 const name='yuki-backup-'+today()+'.json';
-const data=JSON.stringify({v:2,animeList,wish,log,animeLog,epDet,prof,keys:yKeysPack()});
+let keys=yKeysPack();
+/* AI keys stay out of the backup file unless you say yes: anyone who gets the file can use them */
+if(Object.keys(keys).length&&!await ycf('Include your AI API keys in this backup?\nAnyone who gets the file can use them. Cancel = back up without keys.'))keys=undefined;
+const data=JSON.stringify({v:2,animeList,wish,log,animeLog,epDet,prof,keys});
 const f=new File([data],name,{type:'application/json'});
 const CAP=(()=>{try{if(window.top&&window.top!==window&&window.top.Capacitor)return window.top.Capacitor}catch(e){}return window.Capacitor})();
 const P=(CAP&&CAP.Plugins)||{},FS=P.Filesystem,SH=P.Share;
@@ -3204,7 +3207,7 @@ window.yTmSave=function(){var v=(document.getElementById('yTmK')||{}).value||'';
 window.yTmClear=function(){var i=document.getElementById('yTmK');if(i)i.value='';yTmSave()};
 window.yTmTest=async function(){var k=((document.getElementById('yTmK')||{}).value||'').trim();if(!k)return toast('Paste a key first');var b=k.length>40;try{var r=await fetch('https://api.themoviedb.org/3/configuration'+(b?'':'?api_key='+encodeURIComponent(k)),{headers:b?{Authorization:'Bearer '+k}:{}});toast(r.ok?'✅ TMDB key works':'❌ Key rejected (HTTP '+r.status+')')}catch(e){toast('⚠️ Could not reach TMDB')}};
 /* v5.1 · import validation & sanitization */
-/* AI keys (Gemini / Groq / OpenRouter) travel inside backups */
+/* AI keys (Gemini / Groq / OpenRouter) go into a backup file only if you agree */
 const yKeyMap={gemini:'yukiGeminiKey_v1',groq:'yukiGroqKey_v1',openrouter:'yukiOpenRouterKey_v1'};
 function yKeysPack(){const o={};try{for(const n in yKeyMap){const v=localStorage.getItem(yKeyMap[n]);if(v)o[n]=v}}catch(e){}return o}
 function yKeysApply(k,over){let n=0;if(!k||typeof k!=='object')return 0;try{for(const a in yKeyMap){if(typeof k[a]==='string'&&k[a]&&(over||!localStorage.getItem(yKeyMap[a]))){localStorage.setItem(yKeyMap[a],k[a]);n++}}}catch(e){}return n}
