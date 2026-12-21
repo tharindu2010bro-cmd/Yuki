@@ -17,3 +17,5 @@ jobs:
         with:
           node-version: 22
       - run: node tests/check.js
+      - name: OTA tests
+        run: node tests/ota.test.js index.html
