@@ -1,32 +1,33 @@
 {
-  "v": 52,
-  "sources": {
-    "off": [
-      "AnimeThemes"
-    ],
-    "order": [
-      "AniList",
-      "Jikan",
-      "Shikimori",
-      "Kitsu",
-      "AnimeThemes",
-      "TVmaze"
-    ]
-  },
-  "flags": {
-    "ai": true,
-    "news": true,
-    "quiz": true
-  },
-  "proxy": "https://yukiant.brotharu292.workers.dev",
-  "notice": {
-    "id": "2078382249",
-    "title": "New update",
-    "text": "",
-    "url": ""
-  },
-  "app": {
-    "build": "48.14",
-    "url": "https://tharindu2010bro-cmd.github.io/Yuki/yuki-apk-download.html"
-  }
+"v": 52,
+"sources": {
+"off": [
+"AnimeThemes"
+],
+"order": [
+"AniList",
+"Jikan",
+"Shikimori",
+"Kitsu",
+"AnimeThemes",
+"TVmaze"
+]
+},
+"flags": {
+"ai": true,
+"news": true,
+"quiz": true
+},
+"proxy": "https://yukiant.brotharu292.workers.dev",
+"notice": {
+"id": "2078382249",
+"title": "New update",
+"text": "",
+"url": ""
+},
+"app": {
+"build": "48.14",
+"sha256": "015e78b900466ed7d68842b35bc8bb3ccf0dc1ff67e244e59fdaab862d46804e",
+"url": "https://tharindu2010bro-cmd.github.io/Yuki/yuki-apk-download.html"
+}
 }
