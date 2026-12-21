@@ -34,7 +34,7 @@ CHANGELOG: v47.64: studio search (Library matches studio; Discover looks up AniL
 <!-- head: anon -->
 <script>try{if(window.Capacitor||location.hostname==='localhost'){var _s=document.createElement('style');_s.id='yApkUi';_s.textContent='html:root{--yw:10px !important}*,*::before,*::after{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}body{background-attachment:scroll !important}.av.lg,.lvg,.lvg .sh,.lvg .tw,.lvu-in i,.dd.active .ddr i{animation:none !important}';document.head.appendChild(_s)}}catch(e){}</script>
 <!-- head: anon: OTA page swap is ON. While the downloaded copy loads in the iframe, a -->
-<script>window.YUKI_BUILD='48.09';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
+<script>window.YUKI_BUILD='48.10';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
 (function(){try{var B=window.YUKI_BUILD,o=localStorage.getItem('yukiOta_v1');if(!o)return;if(window.YUKI_OTA===false){localStorage.removeItem('yukiOta_v1');localStorage.removeItem('yukiOtaTry');return}var j=JSON.parse(o),n=+(localStorage.getItem('yukiOtaTry')||0);
 function c(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<4;i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y?1:-1}return 0}
 var d=c(j.build,B);if(d<=0){if(d<0)localStorage.removeItem('yukiOta_v1');return}
@@ -5951,11 +5951,13 @@ function applyFlags(f){
   if(!window.__goW&&typeof window.go==='function'){var g=window.go;window.go=function(v){if(v==='news'&&window.__yOff.news)return;return g.apply(this,arguments)};window.__goW=1}
   if(!window.__qzW&&typeof window.ycQuiz==='function'){var q=window.ycQuiz;window.ycQuiz=function(){if(window.__yOff.quiz)return;return q.apply(this,arguments)};window.__qzW=1}}
 function force(a){
-  var nb=String(a.build||a.min),o=null;try{o=JSON.parse(ls('yukiOta_v1')||'null')}catch(e){}
-  var rdy=o&&cmp(o.build,B)>0,link=/^https:\/\//.test(a.url||'')?[['Download update',function(){window.open(a.url,'_blank')}]]:[];
+  /* v48.10 · download whatever the host has now, as long as it meets the minimum (the config's "build" can be stale) */
+  var min=String(a.min),o=null;try{o=JSON.parse(ls('yukiOta_v1')||'null')}catch(e){}
+  var rdy=o&&cmp(o.build,B)>0&&cmp(o.build,min)>=0,link=/^https:\/\//.test(a.url||'')?[['Download update',function(){window.open(a.url,'_blank')}]]:[];
   if(rdy){lockUI('yForce','Update required','The new version is ready.',[['Restart',restart]]);return}
   lockUI('yForce','Update required','This version is too old. Downloading the update…',[]);
-  ota(nb,function(){force(a)},function(){lockUI('yForce','Update required','Could not download the update automatically.',link)})}
+  var no=function(){lockUI('yForce','Update required','Could not download the update automatically.',link)};
+  peek().then(function(h){if(!h||cmp(h,min)<0||cmp(h,B)<=0)return no();ota(h,function(){force(a)},no)}).catch(no)}
 function logoCss(l){
   var st=document.getElementById('yLogoCss');
   if(!l||!l.url){if(st)st.remove();return}
