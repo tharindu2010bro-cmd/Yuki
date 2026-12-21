@@ -76,5 +76,21 @@ function cut(text, from, to) {
     assert.strictEqual(ctx.get().mem.length, 2);
   });
 
+  await test('forced update downloads the hosted build, not a stale config build', async () => {
+    const run = async hosted => {
+      const got = { ota: null, text: '' };
+      const ctx = { B: '48.07', ls: () => null, restart() {}, window: {},
+        cmp: (a, b) => Math.sign(parseFloat(a) - parseFloat(b)),
+        lockUI: (i, t, text) => { got.text = text; }, peek: async () => hosted, ota: nb => { got.ota = nb; } };
+      vm.runInNewContext(cut(html, 'function force(a){', 'function logoCss(l){') + "force({build:'48.03',min:'48.08'})", ctx);
+      await new Promise(r => setImmediate(r));
+      return got;
+    };
+    assert.strictEqual((await run('48.10')).ota, '48.10');
+    const low = await run('48.07');
+    assert.strictEqual(low.ota, null);
+    assert(/Could not download/.test(low.text));
+  });
+
   process.exit(failed ? 1 : 0);
 })();
