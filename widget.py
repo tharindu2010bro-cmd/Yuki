@@ -328,6 +328,7 @@ public class YukiSync {
     static final String PREFS = "YukiSync";
     static final long DAY = 86400000L;
     static final int REFRESH_CODE = 7001;
+    static final int RETRY_CODE = 7003;
 
     static class A { int code; long t; String title; String body; }
 
@@ -472,39 +473,68 @@ public class YukiSync {
         } catch (Exception ex) { }
     }
 
-    /** Network refresh: asks AniList for the next episode of every tracked show, then re-arms alerts and updates the widget. */
-    static void refresh(Context c) {
-        JSONArray items = items(c);
-        if (items.length() == 0) return;
+    /** A failed refresh is tried again after 30, 60 and 90 minutes, then waits for the twice-a-day run. */
+    static void failed(Context c, String why) {
+        android.util.Log.w("YukiSync", "refresh failed: " + why);
+        int n = sp(c).getInt("fails", 0) + 1;
+        sp(c).edit().putInt("fails", n).putString("error", why).apply();
+        if (n > 3) return;
+        try {
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            Intent i = new Intent(c, YukiSyncReceiver.class).setAction("yuki.SYNC");
+            PendingIntent pi = PendingIntent.getBroadcast(c, RETRY_CODE, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            am.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + n * 30 * 60 * 1000L, pi);
+        } catch (Exception ex) {
+            android.util.Log.w("YukiSync", "could not schedule retry", ex);
+        }
+    }
+
+    /** One AniList request for up to 50 ids. */
+    static void fetch(JSONArray ids, Map<Long, JSONObject> byId) throws Exception {
         HttpURLConnection h = null;
         try {
-            JSONArray ids = new JSONArray();
-            for (int i = 0; i < items.length(); i++) ids.put(items.getJSONObject(i).getLong("id"));
             JSONObject body = new JSONObject();
             body.put("query", "query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:ANIME){id episodes nextAiringEpisode{airingAt episode}}}}");
             body.put("variables", new JSONObject().put("ids", ids));
             h = (HttpURLConnection) new URL("https://graphql.anilist.co").openConnection();
             h.setRequestMethod("POST");
-            h.setConnectTimeout(15000);
-            h.setReadTimeout(25000);
+            h.setConnectTimeout(10000);
+            h.setReadTimeout(15000);
             h.setDoOutput(true);
             h.setRequestProperty("Content-Type", "application/json");
             h.setRequestProperty("Accept", "application/json");
             OutputStream os = h.getOutputStream();
             os.write(body.toString().getBytes(StandardCharsets.UTF_8));
             os.close();
-            if (h.getResponseCode() != 200) return;
+            if (h.getResponseCode() != 200) throw new java.io.IOException("HTTP " + h.getResponseCode());
             BufferedReader br = new BufferedReader(new InputStreamReader(h.getInputStream(), StandardCharsets.UTF_8));
             StringBuilder sb = new StringBuilder();
             String line;
             while ((line = br.readLine()) != null) sb.append(line);
             br.close();
             JSONArray media = new JSONObject(sb.toString()).getJSONObject("data").getJSONObject("Page").getJSONArray("media");
-            Map<Long, JSONObject> byId = new HashMap<Long, JSONObject>();
             for (int i = 0; i < media.length(); i++) {
                 JSONObject m = media.getJSONObject(i);
                 byId.put(m.getLong("id"), m);
             }
+        } finally {
+            if (h != null) h.disconnect();
+        }
+    }
+
+    /** Network refresh: asks AniList for the next episode of every tracked show, then re-arms alerts and updates the widget. */
+    static void refresh(Context c) {
+        JSONArray items = items(c);
+        if (items.length() == 0) return;
+        try {
+            Map<Long, JSONObject> byId = new HashMap<Long, JSONObject>();
+            JSONArray ids = new JSONArray();
+            for (int i = 0; i < items.length(); i++) {
+                long id = items.getJSONObject(i).getLong("id");
+                if (id > 0) ids.put(id);   // negative = MyAnimeList fallback entry, AniList does not know it
+                if (ids.length() == 50) { fetch(ids, byId); ids = new JSONArray(); }
+            }
+            if (ids.length() > 0) fetch(ids, byId);
             JSONArray next = new JSONArray();
             for (int i = 0; i < items.length(); i++) {
                 JSONObject o = items.getJSONObject(i);
@@ -520,10 +550,12 @@ public class YukiSync {
             save(c, sp(c).getBoolean("enabled", false), next);
             arm(c);
             pushWidget(c, next);
-            sp(c).edit().putLong("last", System.currentTimeMillis()).apply();
+            sp(c).edit().putLong("last", System.currentTimeMillis()).putInt("fails", 0).remove("error").apply();
         } catch (Exception ex) {
-        } finally {
-            if (h != null) h.disconnect();
+            // keep the old alerts and widget alive, then retry
+            arm(c);
+            pushWidget(c, items);
+            failed(c, String.valueOf(ex.getMessage()));
         }
     }
 }
@@ -626,6 +658,7 @@ public class YukiSyncPlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("armed", YukiSync.armedCount(c));
         r.put("last", YukiSync.sp(c).getLong("last", 0));
+        r.put("error", YukiSync.sp(c).getString("error", ""));
         r.put("enabled", YukiSync.sp(c).getBoolean("enabled", false));
         r.put("shows", YukiSync.items(c).length());
         call.resolve(r);
