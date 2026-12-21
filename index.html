@@ -34,7 +34,7 @@ CHANGELOG: v47.64: studio search (Library matches studio; Discover looks up AniL
 <!-- head: anon -->
 <script>try{if(window.Capacitor||location.hostname==='localhost'){var _s=document.createElement('style');_s.id='yApkUi';_s.textContent='html:root{--yw:10px !important}*,*::before,*::after{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}body{background-attachment:scroll !important}.av.lg,.lvg,.lvg .sh,.lvg .tw,.lvu-in i,.dd.active .ddr i{animation:none !important}';document.head.appendChild(_s)}}catch(e){}</script>
 <!-- head: anon: OTA page swap is ON. While the downloaded copy loads in the iframe, a -->
-<script>window.YUKI_BUILD='48.07';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
+<script>window.YUKI_BUILD='48.09';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
 (function(){try{var B=window.YUKI_BUILD,o=localStorage.getItem('yukiOta_v1');if(!o)return;if(window.YUKI_OTA===false){localStorage.removeItem('yukiOta_v1');localStorage.removeItem('yukiOtaTry');return}var j=JSON.parse(o),n=+(localStorage.getItem('yukiOtaTry')||0);
 function c(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<4;i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y?1:-1}return 0}
 var d=c(j.build,B);if(d<=0){if(d<0)localStorage.removeItem('yukiOta_v1');return}
@@ -3158,7 +3158,9 @@ const name='yuki-backup-'+today()+'.json';
 let keys=yKeysPack();
 /* AI keys stay out of the backup file unless you say yes: anyone who gets the file can use them */
 if(Object.keys(keys).length&&!await ycf('Include your AI API keys in this backup?\nAnyone who gets the file can use them. Cancel = back up without keys.'))keys=undefined;
-const data=JSON.stringify({v:2,animeList,wish,log,animeLog,epDet,prof,keys});
+let talk=window.yChatPack?yChatPack():{chat:[],mem:[]};
+if((talk.chat.length||talk.mem.length)&&!await ycf('Include your Yuki chat history and memory in this backup?\nAnyone who gets the file can read them. Cancel = back up without them.'))talk={};
+const data=JSON.stringify({v:2,animeList,wish,log,animeLog,epDet,prof,keys,chat:talk.chat,mem:talk.mem});
 const f=new File([data],name,{type:'application/json'});
 const CAP=(()=>{try{if(window.top&&window.top!==window&&window.top.Capacitor)return window.top.Capacitor}catch(e){}return window.Capacitor})();
 const P=(CAP&&CAP.Plugins)||{},FS=P.Filesystem,SH=P.Share;
@@ -3243,13 +3245,15 @@ function data(d){
   if(d.epDet&&typeof d.epDet==='object'&&!Array.isArray(d.epDet))out.epDet=d.epDet;
   if(d.keys&&typeof d.keys==='object'&&!Array.isArray(d.keys)){const ky={};['gemini','groq','openrouter'].forEach(n=>{const v=d.keys[n];if(typeof v==='string'){const t=v.replace(/[^A-Za-z0-9_.~+=:\/-]/g,'').slice(0,400);if(t.length>=8)ky[n]=t}});if(Object.keys(ky).length)out.keys=ky}
   if(d.prof&&typeof d.prof==='object'&&!Array.isArray(d.prof)){const p=clean(d.prof,'prof',0);['name','tag'].forEach(k=>{if(typeof p[k]!=='string')p[k]=''});p.name=p.name.slice(0,60);p.tag=p.tag.slice(0,120);if(typeof p.av!=='string')p.av='';out.prof=p}
+  if(Array.isArray(d.chat))out.chat=d.chat.slice(-80);
+  if(Array.isArray(d.mem))out.mem=d.mem.slice(-40);
  }
  return out}
 return data})();
 
 window.yRestoreText=function(){openX('📋 Restore from pasted text','<div class="loader" style="padding:4px 0 10px;text-align:left">Paste the whole backup text here (the one you copied from Save Backup), then tap Restore.</div><textarea id="yRtTa" class="yti" style="height:36vh;width:100%;font-size:.7rem" placeholder="{&quot;v&quot;:2,&quot;animeList&quot;:[...]}"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1" onclick="yRestorePaste()">♻️ Restore</button></div>')};
-window.yRestorePaste=function(){const t=document.getElementById('yRtTa');return yRestoreRaw((t&&t.value||'').trim())};window.yRestoreRaw=async function(raw){if(!raw)return toast('⚠️ Paste the backup text first');try{const d=ySan(JSON.parse(raw)),L=d.animeList;if(!L||!L.length)throw 0;if(!await ycf('Restore '+L.length+' titles? This replaces your current list.'))return;animeList=L;try{yKeysApply(d.keys,true)}catch(e){}if(Array.isArray(d.wish))wish=d.wish;if(d.log&&typeof d.log==='object')log=d.log;if(d.animeLog&&typeof d.animeLog==='object')animeLog=d.animeLog;if(d.epDet&&typeof d.epDet==='object'&&!Array.isArray(d.epDet)){epDet=d.epDet;saveEpDet()}if(d.prof&&typeof d.prof==='object'){prof=Object.assign({name:'',tag:'',av:''},d.prof);saveProf();applyProf()}saveAnimeLog();saveStorage();saveWish();saveLog();try{const o=document.getElementById('xO');if(o)o.remove()}catch(e){}render();yal('✨ Backup restored!')}catch(e){yal('❌ That text is not a valid backup. Make sure you pasted all of it.')}};
-function restoreFile(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=ySan(JSON.parse(r.result)),L=d.animeList;if(!L.length)throw 0;if(!await ycf('Restore '+L.length+' titles? This replaces your current list.'))return;animeList=L;try{yKeysApply(d.keys,true)}catch(e){}if(Array.isArray(d.wish))wish=d.wish;if(d.log&&typeof d.log==='object')log=d.log;if(d.animeLog&&typeof d.animeLog==='object')animeLog=d.animeLog;if(d.epDet&&typeof d.epDet==='object'&&!Array.isArray(d.epDet)){epDet=d.epDet;saveEpDet()}if(d.prof&&typeof d.prof==='object'){prof=Object.assign({name:'',tag:'',av:''},d.prof);saveProf();applyProf()}saveAnimeLog();saveStorage();saveWish();saveLog();render();yal('✨ Backup restored!')}catch{yal('❌ Invalid backup file.')}inp.value=''};r.readAsText(f)}
+window.yRestorePaste=function(){const t=document.getElementById('yRtTa');return yRestoreRaw((t&&t.value||'').trim())};window.yRestoreRaw=async function(raw){if(!raw)return toast('⚠️ Paste the backup text first');try{const d=ySan(JSON.parse(raw)),L=d.animeList;if(!L||!L.length)throw 0;if(!await ycf('Restore '+L.length+' titles? This replaces your current list.'))return;try{window.ySnapNow&&await ySnapNow()}catch(e){console.warn(e)}animeList=L;try{yKeysApply(d.keys,true)}catch(e){}try{window.yChatApply&&yChatApply(d,true)}catch(e){console.warn(e)}if(Array.isArray(d.wish))wish=d.wish;if(d.log&&typeof d.log==='object')log=d.log;if(d.animeLog&&typeof d.animeLog==='object')animeLog=d.animeLog;if(d.epDet&&typeof d.epDet==='object'&&!Array.isArray(d.epDet)){epDet=d.epDet;saveEpDet()}if(d.prof&&typeof d.prof==='object'){prof=Object.assign({name:'',tag:'',av:''},d.prof);saveProf();applyProf()}saveAnimeLog();saveStorage();saveWish();saveLog();try{const o=document.getElementById('xO');if(o)o.remove()}catch(e){}render();yal('✨ Backup restored!')}catch(e){yal('❌ That text is not a valid backup. Make sure you pasted all of it.')}};
+function restoreFile(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=ySan(JSON.parse(r.result)),L=d.animeList;if(!L.length)throw 0;if(!await ycf('Restore '+L.length+' titles? This replaces your current list.'))return;try{window.ySnapNow&&await ySnapNow()}catch(e){console.warn(e)}animeList=L;try{yKeysApply(d.keys,true)}catch(e){}try{window.yChatApply&&yChatApply(d,true)}catch(e){console.warn(e)}if(Array.isArray(d.wish))wish=d.wish;if(d.log&&typeof d.log==='object')log=d.log;if(d.animeLog&&typeof d.animeLog==='object')animeLog=d.animeLog;if(d.epDet&&typeof d.epDet==='object'&&!Array.isArray(d.epDet)){epDet=d.epDet;saveEpDet()}if(d.prof&&typeof d.prof==='object'){prof=Object.assign({name:'',tag:'',av:''},d.prof);saveProf();applyProf()}saveAnimeLog();saveStorage();saveWish();saveLog();render();yal('✨ Backup restored!')}catch{yal('❌ Invalid backup file.')}inp.value=''};r.readAsText(f)}
 async function loadAiring(force){if(airBusy||(!force&&((airing&&Date.now()-airAt<18e5)||Date.now()-airFail<6e4)))return;const L=animeList.filter(a=>a.category==='ongoing'),redraw=()=>view==='calendar'||view==='home'||view==='library'?render():dDraw();if(!L.length){airing=[];airOff=0;airAt=Date.now();redraw();return}airBusy=true;airErr=false;redraw();const F='id status format episodes synonyms coverImage{medium}title{english romaji}nextAiringEpisode{airingAt episode}relations{edges{relationType node{id type format status episodes coverImage{medium}title{english romaji}nextAiringEpisode{airingAt episode}}}}',TV=['TV','TV_SHORT','ONA'];async function batch(items){const out=[];for(let c=0;c<items.length;c+=8){const ch=items.slice(c,c+8),vs={};const q='query('+ch.map((x,i)=>x.k==='i'?`$v${i}:Int`:`$v${i}:String`).join(',')+'){'+ch.map((x,i)=>`m${i}:Media(${x.k==='i'?`id:$v${i}`:`search:$v${i},sort:SEARCH_MATCH`},type:ANIME){${F}}`).join(' ')+'}';ch.forEach((x,i)=>vs['v'+i]=x.v);const j=await aq(q,vs);if(!j)throw 0;ch.forEach((x,i)=>out.push(j.data?.['m'+i]||null))}return out}const S=L.map(a=>{const id=(a.siteUrl||'').match(/anilist\.co\/anime\/(\d+)/)?.[1];return{a,seen:new Set(),f:id?[{k:'i',v:+id}]:[{k:'s',v:a.name,alt:a.alt}],hit:null}});try{for(let r=0;r<5;r++){const jobs=[];S.forEach(s=>{if(!s.hit)s.f.forEach(f=>jobs.push({s,f}))});if(!jobs.length)break;const res=await batch(jobs.map(j=>j.f));jobs.forEach(j=>j.s.f=[]);jobs.forEach((j,i)=>{const m=res[i],s=j.s;const bad=!m||(j.f.k==='s'&&!titleOk(j.f.v,m.title,j.f.alt?[j.f.alt]:null,m.synonyms));if(bad){if(j.f.k==='s'&&j.f.alt&&!s.altTried){s.altTried=1;s.f.push({k:'s',v:j.f.alt})}return}if(s.seen.has(m.id))return;s.seen.add(m.id);if(m.nextAiringEpisode&&!s.hit)s.hit={n:m.nextAiringEpisode,t:m.title,c:m.coverImage?.medium,e:m.episodes,i:m.id};(m.relations?.edges||[]).forEach(e=>{const n=e.node;if(e.relationType!=='SEQUEL'||n.type!=='ANIME'||!TV.includes(n.format)||s.seen.has(n.id))return;if(n.status==='NOT_YET_RELEASED'){(s.up=s.up||{})[n.id]=n.episodes||0}if(n.nextAiringEpisode){if(!s.hit)s.hit={n:n.nextAiringEpisode,t:n.title,c:n.coverImage?.medium,e:n.episodes,i:n.id}}else if(['FINISHED','RELEASING'].includes(n.status))s.f.push({k:'i',v:n.id})})})}airing=S.filter(s=>s.hit).map(s=>({name:s.a.name,n:s.hit.n,mt:s.hit.t?.english||s.hit.t?.romaji||'',c:s.hit.c||'',tot:s.hit.e||0,mid:s.hit.i||0})).sort((a,b)=>a.n.airingAt-b.n.airingAt);airOff=S.length-airing.length;window.yAirMiss=S.filter(z=>!z.hit).map(z=>z.a.name);airAt=Date.now();window.yAirSrc='AniList';try{const U={};S.forEach(z=>{if(!z.hit&&z.up){const v=Object.values(z.up).reduce((x,y)=>x+y,0);if(v>0)U[z.a.name]=v}});window.yUnrel=U;localStorage.setItem('yukiUnrel_v1',JSON.stringify(U))}catch(e){}syncTotals();try{localStorage.setItem('yukiAiring_v1',JSON.stringify({airing,airOff}))}catch(e){yLog(e)}}catch{let fb=false;try{fb=await window.yAirFB(L)}catch(e){yLog(e)}if(fb){airBusy=false;redraw();return}airErr=true;airFail=Date.now();if(!airing){try{const c=JSON.parse(localStorage.getItem('yukiAiring_v1'));if(c){airing=c.airing;airOff=c.airOff}}catch(e){yLog(e)}}}airBusy=false;redraw()}
 function syncTotals(){if(!airing)return;airing.forEach(x=>{const a=animeList.find(y=>y.name===x.name);if(!a||a.category==='movies')return;const rel=Math.max(0,x.n.episode-1);if((a.seasonsCount||1)<=1){const t=Math.max(a.total||0,rel,x.tot||0);if(t>(a.total||0))a.total=t}else{const p=a.airSync;if(p&&p.s===x.mt&&rel>p.e){a.total=(a.total||0)+rel-p.e;if(a.seasonEps?.length)a.seasonEps[a.seasonEps.length-1]+=rel-p.e}a.airSync={s:x.mt,e:rel}}});saveStorage()}
 let abT;function hideBanner(){$('abn').classList.remove('show')}
@@ -3475,7 +3479,7 @@ document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&
 let _ls;function liveSearch(el){clearTimeout(_ls);_ls=setTimeout(()=>{const raw=el.value;q=raw.toLowerCase().trim();render();const n=$('filterSearchInput');if(n){n.value=raw;n.focus();n.setSelectionRange(raw.length,raw.length)}},220)}
 function setPri(i){if(!wish[i])return;wish[i].pri=((wish[i].pri||0)+1)%3;saveWish();render()}
 const nk=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,''),sameAnime=(x,y)=>{const A=[nk(x.name),nk(x.alt)].filter(Boolean),B=[nk(y.name),nk(y.alt)];return A.some(t=>B.includes(t))};
-function mergeFile(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=ySan(JSON.parse(r.result)),L=d.animeList;let add=0,upd=0;try{yKeysApply(d.keys,false)}catch(e){}L.forEach(b=>{if(!b||!b.name)return;const a=animeList.find(x=>sameAnime(x,b));if(!a){animeList.push(b);add++;return}if((b.watched||0)>(a.watched||0)||(b.rewatch||0)>(a.rewatch||0)){const keep=a.notes;Object.assign(a,b);if(!b.notes&&keep)a.notes=keep;upd++}});
+function mergeFile(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=ySan(JSON.parse(r.result)),L=d.animeList;let add=0,upd=0;try{yKeysApply(d.keys,false)}catch(e){}try{window.yChatApply&&yChatApply(d,false)}catch(e){console.warn(e)}L.forEach(b=>{if(!b||!b.name)return;const a=animeList.find(x=>sameAnime(x,b));if(!a){animeList.push(b);add++;return}if((b.watched||0)>(a.watched||0)||(b.rewatch||0)>(a.rewatch||0)){const keep=a.notes;Object.assign(a,b);if(!b.notes&&keep)a.notes=keep;upd++}});
 let wa=0;if(Array.isArray(d.wish))d.wish.forEach(w=>{if(w&&w.name&&!wish.some(x=>nk(x.name)===nk(w.name))&&!animeList.some(x=>sameAnime(x,w))){wish.push(w);wa++}});
 if(d.log&&typeof d.log==='object')for(const k in d.log){const x=d.log[k],y=log[k];if(y===undefined)log[k]=x;else if(typeof x==='number'&&typeof y==='number')log[k]=Math.max(x,y)}
 mergeAL(d.animeLog);mergeED(d.epDet);if(d.prof&&typeof d.prof==='object'&&!prof.name&&!prof.tag&&!prof.av){prof=Object.assign({name:'',tag:'',av:''},d.prof);saveProf()}saveStorage();saveWish();saveLog();render();yal('🔀 Merged: '+add+' new, '+upd+' updated, '+wa+' wishlist added.')}catch{yal('❌ Invalid backup file.')}inp.value=''};r.readAsText(f)}
@@ -4214,6 +4218,17 @@ window.ycMemOpen=function(){
 window.ycMemDel=function(i){mem.splice(i,1);saveMem();ycMemOpen()};
 window.ycMemAdd=function(){const el=document.getElementById('ycMemIn'),v=el&&el.value.trim();if(!v)return;mem.push({t:v.slice(0,90),ts:Date.now()});saveMem();ycMemOpen()};
 window.ycMemClear=function(){mem=[];saveMem();ycMemOpen()};
+
+/* --- v48.08 · chat history + memory in backups (only plain text fields go in or come back) --- */
+const bkChat=a=>(Array.isArray(a)?a:[]).filter(x=>x&&(x.r==='u'||x.r==='y')&&typeof x.t==='string'&&x.t&&x.t!=='...').map(x=>{const o={r:x.r,t:x.t.slice(0,8000),ts:+x.ts||Date.now()};if(x.tpl)o.tpl=1;return o}).slice(-80);
+const bkMem=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>({t:x.t.slice(0,90),ts:+x.ts||Date.now()})).slice(-40);
+window.yChatPack=()=>({chat:bkChat(hist),mem:bkMem(mem)});
+/* over=true: the backup replaces what is here (restore). over=false: keep both (merge). An empty backup never wipes anything. */
+window.yChatApply=function(d,over){
+ const c=bkChat(d&&d.chat),m=bkMem(d&&d.mem);
+ if(c.length){if(over)hist=c;else{const k=x=>x.r+'|'+x.t,have=new Set(hist.map(k));hist=hist.concat(c.filter(x=>!have.has(k(x)))).sort((a,b)=>(+a.ts||0)-(+b.ts||0)).slice(-80)}openIdx=-1;saveH();draw()}
+ if(m.length){if(over)mem=m;else{const have=new Set(mem.map(x=>x.t));mem=mem.concat(m.filter(x=>!have.has(x.t))).slice(-40)}saveMem()}
+};
 
 /* --- AI status --- */
 const ST={},COL={ok:'#22c55e',busy:'#f59e0b',limit:'#ef4444',err:'#ef4444',none:'#64748b',unk:'#94a3b8',chk:'#38bdf8'};
@@ -5275,11 +5290,11 @@ window.yAirFB=async function(L){
   return h?(MC[k]=h.mal_id):0}
  const img=i=>i&&i.jpg&&(i.jpg.image_url||i.jpg.small_image_url)||'';
  const nf='<div class="loader">Nothing found (AniList is down and the backup source had no result).</div>';
- const wrap=(name,jk)=>{const o=window[name]||(()=>{try{return eval(name)}catch(e){return null}})();if(typeof o!=='function')return;
+ const wrap=(name,jk)=>{const o=window[name];if(typeof o!=='function')return;
   const w=async function(){if(await alUp())return o.apply(this,arguments);
    const a=animeList[detailIndex];if(!a)return;
    try{await jk(a)}catch(e){openX('⚠️ Unavailable','<div class="loader">AniList is down right now and the backup source failed too. Try again in a minute.</div>')}};
-  try{(0,eval)(name+'=w')}catch(e){window[name]=w}};
+  window[name]=w};
  const fb={
   xTrailer:async a=>{const w=window.open('about:blank','_blank');let u='';try{const id=await malId(a);if(id){const j=await J('https://api.jikan.moe/v4/anime/'+id);const t=j.data&&j.data.trailer;if(t&&t.youtube_id)u='https://www.youtube.com/watch?v='+t.youtube_id}}catch(e){}
    if(!u)u='https://www.youtube.com/results?search_query='+encodeURIComponent((a.alt||a.name)+' anime trailer');if(w)w.location=u;else openX('▶️ Trailer','<a class="ext" href="'+esc(u)+'" target="_blank" rel="noopener">▶️ Open trailer</a>')},
@@ -6033,12 +6048,12 @@ function ago(t){var m=Math.floor((Date.now()-t)/6e4);if(m<1)return'just now';if(
 function snap(force){
  try{if(!animeList||!animeList.length)return Promise.resolve(0);
  var last=+localStorage.getItem(KEEP)||0;if(!force&&Date.now()-last<GAP)return Promise.resolve(0);
- var data=JSON.stringify({v:2,animeList:animeList,wish:wish,log:log,animeLog:animeLog,epDet:epDet,prof:prof,keys:(typeof yKeysPack==='function'?yKeysPack():undefined)}),at=Date.now(),n=animeList.length;
+ var data=JSON.stringify({v:2,animeList:animeList,wish:wish,log:log,animeLog:animeLog,epDet:epDet,prof:prof,keys:(typeof yKeysPack==='function'?yKeysPack():undefined),chat:window.yChatPack?yChatPack().chat:undefined,mem:window.yChatPack?yChatPack().mem:undefined}),at=Date.now(),n=animeList.length;
  return open().then(function(db){return tx(db,'readwrite',function(s){s.put({at:at,n:n,data:data});return s.getAllKeys()}).then(function(keys){keys=(keys||[]).sort(function(a,b){return b-a});return tx(db,'readwrite',function(s){keys.slice(MAX).forEach(function(k){s.delete(k)})})})}).then(function(){try{localStorage.setItem(KEEP,String(at))}catch(e){}return 1}).catch(function(e){try{yLog(e)}catch(_){}return 0})
  }catch(e){return Promise.resolve(0)}}
 function apply(raw){
  var d=ySan(JSON.parse(raw)),L=d.animeList;if(!L||!L.length)throw 0;
- animeList=L;try{yKeysApply(d.keys,true)}catch(e){}if(Array.isArray(d.wish))wish=d.wish;if(d.log&&typeof d.log==='object')log=d.log;if(d.animeLog&&typeof d.animeLog==='object')animeLog=d.animeLog;
+ animeList=L;try{yKeysApply(d.keys,true)}catch(e){}try{window.yChatApply&&yChatApply(d,true)}catch(e){console.warn(e)}if(Array.isArray(d.wish))wish=d.wish;if(d.log&&typeof d.log==='object')log=d.log;if(d.animeLog&&typeof d.animeLog==='object')animeLog=d.animeLog;
  if(d.epDet&&typeof d.epDet==='object'&&!Array.isArray(d.epDet)){epDet=d.epDet;saveEpDet()}
  if(d.prof&&typeof d.prof==='object'){prof=Object.assign({name:'',tag:'',av:''},d.prof);saveProf();applyProf()}
  saveAnimeLog();saveStorage();saveWish();saveLog();render()}
@@ -6051,6 +6066,7 @@ window.yAutoOpen=function(){
  list().then(function(a){
   var rows=a.length?a.map(function(s){var d=new Date(s.at);return '<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0"><div><div style="font-weight:700">'+s.n+' titles</div><div class="sub">'+d.toLocaleString()+' · '+ago(s.at)+'</div></div><button class="aload" onclick="yAutoRestore('+s.at+')">Restore</button></div>'}).join(''):'<div class="sub" style="margin:14px 0">No auto backups yet. One is saved automatically once a day.</div>';
   openX('🛟 Auto Backups','<div class="sub" style="margin-bottom:8px">The app keeps your last '+MAX+' daily snapshots on this device. Restoring first saves your current list as a new snapshot.</div><button class="aload" style="width:100%" onclick="yAutoNow()">🛟 Back up now</button>'+rows+'<div class="sub" style="margin-top:12px">Tip: still use Save Backup (.json) now and then. Clearing the app data wipes auto backups too.</div>')})};
+window.ySnapNow=function(){return snap(true)};
 window.yAutoInfo=function(){var t=+localStorage.getItem(KEEP)||0;return t?'Last '+ago(t)+' ›':'Daily ›'};
 function boot(){
  snap(false).then(function(){
