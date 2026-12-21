@@ -34,7 +34,7 @@ CHANGELOG: v47.64: studio search (Library matches studio; Discover looks up AniL
 <!-- head: anon -->
 <script>try{if(window.Capacitor||location.hostname==='localhost'){var _s=document.createElement('style');_s.id='yApkUi';_s.textContent='html:root{--yw:10px !important}*,*::before,*::after{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}body{background-attachment:scroll !important}.av.lg,.lvg,.lvg .sh,.lvg .tw,.lvu-in i,.dd.active .ddr i{animation:none !important}';document.head.appendChild(_s)}}catch(e){}</script>
 <!-- head: anon: OTA page swap is ON. While the downloaded copy loads in the iframe, a -->
-<script>window.YUKI_BUILD='48.03';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
+<script>window.YUKI_BUILD='48.05';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
 (function(){try{var B=window.YUKI_BUILD,o=localStorage.getItem('yukiOta_v1');if(!o)return;if(window.YUKI_OTA===false){localStorage.removeItem('yukiOta_v1');localStorage.removeItem('yukiOtaTry');return}var j=JSON.parse(o),n=+(localStorage.getItem('yukiOtaTry')||0);
 function c(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<4;i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y?1:-1}return 0}
 var d=c(j.build,B);if(d<=0){if(d<0)localStorage.removeItem('yukiOta_v1');return}
@@ -2736,6 +2736,19 @@ html body .lfr .lchip{flex-wrap:wrap;justify-content:center;row-gap:1px;max-widt
 </style>
 <style id="yuki-caught">.aca .plus.caught{background:var(--inner)!important;color:var(--s)!important;box-shadow:none!important;border:1px dashed var(--line,var(--b))!important;text-shadow:none!important;cursor:default;opacity:1}.aca .plus.caught.done{background:linear-gradient(135deg,#10b981,#06b6d4)!important;color:#fff!important;border:0!important;cursor:pointer;font-weight:800}</style>
 <style id="yuki-frg">.frg{margin-top:16px}.frgh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;margin:0 0 10px;font-weight:800;color:var(--t);border-left:4px solid var(--p);background:var(--inner);border-radius:0 14px 14px 0}.frgh span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frgh b{flex:none;background:var(--p);color:#fff;border-radius:12px;padding:2px 10px;font-size:.8rem}</style>
+<style id="yuki-lay">.laybar{display:flex;justify-content:flex-end;gap:6px;margin:0 0 10px}.laybar button{border:1px solid var(--b);background:var(--card);color:var(--s);border-radius:99px;padding:7px 14px;font-size:.78rem;font-weight:700;cursor:pointer}.laybar button.on{background:linear-gradient(135deg,#8b5cf6,#d946ef);color:#fff;border-color:transparent}
+body.lay-list #main .lgrid{grid-template-columns:1fr!important;gap:10px!important}
+body.lay-list #main .ac26:not(.fr){flex-direction:row!important;align-items:stretch!important;gap:12px!important;padding:10px!important;border-radius:20px!important}
+body.lay-list #main .ac26:not(.fr) .acp{width:80px!important;flex:none!important;position:relative}
+body.lay-list #main .ac26:not(.fr) .acp img{width:80px!important;height:116px!important;aspect-ratio:auto!important;max-height:none!important;border-radius:14px!important}
+body.lay-list #main .ac26:not(.fr) .acbs{position:absolute;left:4px;top:4px;right:auto;gap:3px}
+body.lay-list #main .ac26:not(.fr) .acbs .acb{font-size:.56rem!important;padding:2px 6px!important}
+body.lay-list #main .ac26:not(.fr) .acpc,body.lay-list #main .ac26:not(.fr) .acwt{display:none!important}
+body.lay-list #main .ac26:not(.fr) .acm{padding:0!important;min-width:0;flex:1}
+body.lay-list #main .ac26:not(.fr) .rt{font-size:.98rem!important}
+body.lay-list #main .ac26:not(.fr) .aca{gap:6px!important;margin-top:8px!important;flex-wrap:wrap}
+body.lay-list #main .ac26:not(.fr) .aca button{padding:6px 10px!important;min-height:34px!important;font-size:.74rem!important}
+body.lay-list #main .ac26:not(.fr) .acn b{font-size:1.3rem!important}</style>
 </head>
 <body>
 <!-- ===== 5. PAGE MARKUP ===== -->
@@ -3075,7 +3088,7 @@ function fpLabel(pn,ns){const tk=t=>String(t||'').split(/\s+/).filter(Boolean),n
 function movGrid(it){fpSoon();const fr=frMovies().filter(({a,x})=>(!q||(x.n+' '+a.name+' '+(a.studio||'')).toLowerCase().includes(q))&&(!genreF||gl(a).includes(genreF))).sort((p,r)=>(p.x.y||9999)-(r.x.y||9999)),lk=[],so=[];it.forEach(p=>{(fpParent(p[0])?lk:so).push(p)});const S=movF==='fr'?[]:so,L=movF==='solo'?[]:lk,F=movF==='solo'?[]:fr;const seg=`<div class="tabs seg">${[['all','All · '+(it.length+fr.length)],['solo','🎬 Solo · '+so.length],['fr','🔗 Franchise · '+(lk.length+fr.length)]].map(([k,l])=>`<button class="${movF===k?'on':''}" onclick="movF='${k}';render()">${l}</button>`).join('')}</div>`,rs=S.map(([a,i])=>row(a,i,1)).join(''),grp=new Map(),add=(nm,html,mn)=>{const k=nzw(nm)||'x';if(!grp.has(k))grp.set(k,{n:nm||'Franchise',r:[],m:[]});const g=grp.get(k);g.r.push(html);if(mn)g.m.push(mn)};L.forEach(([a,i])=>{const pp=fpParent(a);add(pp?pp.name:'',lkRow(a,i),a.name)});F.forEach(o=>add(o.a.name,frRow(o),o.x.n));const gh=[...grp.values()].map(g=>({...g,n:fpLabel(g.n,g.m)})).sort((x,y)=>String(x.n).localeCompare(String(y.n))).map(g=>'<div class="frg"><div class="frgh"><span>🔗 '+esc(g.n)+'</span><b>'+g.r.length+'</b></div><div class="lgrid">'+g.r.join('')+'</div></div>').join('');return seg+((rs||gh)?(rs?'<div class="lgrid">'+rs+'</div>':'')+gh:'<div class="loader">No movies here yet 🎬</div>')}
 function vLib(){const tabs=[['all','All'],['ongoing','Watching'],['completed','Completed'],['movies','Movies ('+(animeList.filter(a=>a.category==='movies').length+frMovies().length)+')'],['dropped','⏸️ Dropped ('+animeList.filter(a=>a.category==='dropped').length+')'],['wishlist','💜 Wishlist ('+wish.length+')']];const it=animeList.map((a,i)=>[a,i]).filter(([a])=>(libF==='all'||a.category===libF)&&(!q||(a.name+' '+(a.alt||'')+' '+(a.studio||'')).toLowerCase().includes(q))&&(!genreF||gl(a).includes(genreF))&&(!progF||yProgOk(a,progF))&&(!window.yScoreF||yScoreOk(a,window.yScoreF)));const pr=a=>a.total>0?a.watched/a.total:0,sc=a=>parseFloat(a.score)||0,gs=[...new Set(animeList.flatMap(gl))].sort();if(sortBy==='name')it.sort((x,y)=>x[0].name.localeCompare(y[0].name));else if(sortBy==='score')it.sort((x,y)=>sc(y[0])-sc(x[0]));else if(sortBy==='progress')it.sort((x,y)=>pr(y[0])-pr(x[0]));else if(sortBy==='namez')it.sort((x,y)=>y[0].name.localeCompare(x[0].name));else if(sortBy==='recent')it.sort((x,y)=>(y[0].lastAt||0)-(x[0].lastAt||0));else if(sortBy==='added')it.sort((x,y)=>y[1]-x[1]);else if(sortBy==='left')it.sort((x,y)=>leftEps(y[0])-leftEps(x[0]));return`<div class="sr"><input type="text" id="filterSearchInput" placeholder="🔍 Search anime or studio..." value="${esc(q)}" oninput="liveSearch(this)" onkeypress="if(event.key==='Enter')triggerSearch()"><button class="btn" onclick="triggerSearch()">🔍 Search</button></div>
 <div class="tabs">${tabs.map(([k,l])=>`<button class="${libF===k?'on':''}" onclick="lib('${k}')">${l}</button>`).join('')}</div>
-${libF==='wishlist'?'':`<div class="sr"><select data-title="Sort by" onchange="sortBy=this.value;render()">${[['default','Default order'],['recent','Recently watched'],['added','Recently added'],['name','Name A–Z'],['namez','Name Z–A'],['score','Score ↓'],['progress','Progress ↓'],['left','Most eps left']].map(([k,l])=>`<option value="${k}"${sortBy===k?' selected':''}>${l}</option>`).join('')}</select><select data-title="Genre" onchange="genreF=this.value;render()"><option value="">All genres</option>${gs.map(g=>`<option${genreF===g?' selected':''}>${esc(g)}</option>`).join('')}</select><select data-title="Progress" onchange="progF=this.value;render()">${[['','Progress'],['new','Not started'],['mid','In progress'],['near','Almost done 80%+'],['done','Finished']].map(([k,l])=>`<option value="${k}"${progF===k?' selected':''}>${l}</option>`).join('')}</select></div><div class="sr" style="align-items:center"><select data-title="Score" onchange="window.yScoreF=this.value;render()">${[['','Any score'],['9','Score 9+'],['8','Score 8+'],['7','Score 7+'],['0','Unrated']].map(([k,l])=>`<option value="${k}"${(window.yScoreF||'')===k?' selected':''}>${l}</option>`).join('')}</select><span class="sub" style="flex:1;text-align:right">${it.length} title${it.length===1?'':'s'}</span>${(q||genreF||progF||window.yScoreF)?`<button class="btn" style="padding:8px 12px;font-size:.78rem" onclick="q='';genreF='';progF='';window.yScoreF='';render()">✕ Clear</button>`:''}</div>`}${libF==='wishlist'?wList():libF==='movies'?movGrid(it):it.length?'<div class="lgrid">'+it.map(([a,i])=>row(a,i,1)).join('')+'</div>':`<div class="loader">${animeList.length?(libF==='dropped'?'Nothing dropped yet 🙌':'<img class="nfimg" alt="" src="https://i.ibb.co/1f5KKn3q/144244.png"><br>No anime found... ❄️'):'Your list is empty.<br>Tap ➕ or 🔍 Discover to add anime!'}</div>`}`}
+${libF==='wishlist'?'':`<div class="sr"><select data-title="Sort by" onchange="sortBy=this.value;render()">${[['default','Default order'],['recent','Recently watched'],['added','Recently added'],['name','Name A–Z'],['namez','Name Z–A'],['score','Score ↓'],['progress','Progress ↓'],['left','Most eps left']].map(([k,l])=>`<option value="${k}"${sortBy===k?' selected':''}>${l}</option>`).join('')}</select><select data-title="Genre" onchange="genreF=this.value;render()"><option value="">All genres</option>${gs.map(g=>`<option${genreF===g?' selected':''}>${esc(g)}</option>`).join('')}</select><select data-title="Progress" onchange="progF=this.value;render()">${[['','Progress'],['new','Not started'],['mid','In progress'],['near','Almost done 80%+'],['done','Finished']].map(([k,l])=>`<option value="${k}"${progF===k?' selected':''}>${l}</option>`).join('')}</select></div><div class="sr" style="align-items:center"><select data-title="Score" onchange="window.yScoreF=this.value;render()">${[['','Any score'],['9','Score 9+'],['8','Score 8+'],['7','Score 7+'],['0','Unrated']].map(([k,l])=>`<option value="${k}"${(window.yScoreF||'')===k?' selected':''}>${l}</option>`).join('')}</select><span class="sub" style="flex:1;text-align:right">${it.length} title${it.length===1?'':'s'}</span>${(q||genreF||progF||window.yScoreF)?`<button class="btn" style="padding:8px 12px;font-size:.78rem" onclick="q='';genreF='';progF='';window.yScoreF='';render()">✕ Clear</button>`:''}</div>`}${libF==='wishlist'?wList():libF==='movies'?movGrid(it):it.length?layBar()+'<div class="lgrid">'+it.map(([a,i])=>row(a,i,1)).join('')+'</div>':`<div class="loader">${animeList.length?(libF==='dropped'?'Nothing dropped yet 🙌':'<img class="nfimg" alt="" src="https://i.ibb.co/1f5KKn3q/144244.png"><br>No anime found... ❄️'):'Your list is empty.<br>Tap ➕ or 🔍 Discover to add anime!'}</div>`}`}
 function vStats(){if(!animeList||!animeList.length)return emptyCard('No statistics yet');const T=['Overview','Genres','Studios','Rating','Movie Rating','Timeline','Achievements'];return`<div class="tabs">${T.map(t=>`<button class="${statTab===t?'on':''}" onclick="statTab='${t}';render()">${t}</button>`).join('')}</div>`+({Overview:stOv,Genres:stGe,Studios:stStu,Rating:stRa,'Movie Rating':()=>stRa(true),Timeline:stTi,Achievements:stAch})[statTab]()}
 function stWeek(){const w=weekStats(),D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mx=Math.max(1,...w.daily);if(!w.tot)return`<div class="card" style="background:var(--sp);border-color:var(--b)"><div class="lb">📅 This Week</div><div class="sub">No episodes logged in the last 7 days yet — tap ▶️ +1 Ep on something to start your streak!</div></div>`;const top=w.top[0],others=w.top.slice(1,4);return`<div class="card" style="background:var(--sp);border-color:var(--b)"><div class="lb">📅 This Week</div>
 <div class="spcard" style="margin-bottom:10px"><div class="spbadge">🔥</div><div><div class="spmain">Most watched: <b>${esc(top[0])}</b></div><div class="spsub">${top[1]} episode${top[1]>1?'s':''} this week</div></div></div>
@@ -5199,18 +5212,26 @@ window.yAirFB=async function(L){
   tried++;
   try{
    const j=await J('https://api.jikan.moe/v4/anime?q='+encodeURIComponent(a.name)+'&status=airing&limit=5&sfw=true');
-   const m=(j.data||[]).find(x=>[x.title,x.title_english].some(t=>okT(t,a.name)))||(j.data||[])[0];
+   /* exact title match only: a wrong show would mean wrong alerts */
+   const want=[a.name,a.alt].map(nrm).filter(Boolean);
+   const m=(j.data||[]).find(x=>[x.title,x.title_english,...(x.title_synonyms||[])].some(t=>want.includes(nrm(t))));
    if(!m||!m.broadcast||!m.broadcast.time){continue}
-   const ej=await J('https://api.jikan.moe/v4/anime/'+m.mal_id+'/episodes');
+   let ej=await J('https://api.jikan.moe/v4/anime/'+m.mal_id+'/episodes');
+   const lp=ej.pagination&&ej.pagination.last_visible_page;
+   if(lp>1)ej=await J('https://api.jikan.moe/v4/anime/'+m.mal_id+'/episodes?page='+lp);
    const eps=(ej.data||[]).filter(e=>e.aired);
    if(!eps.length)continue;
    const last=eps[eps.length-1],tz=/tokyo/i.test(m.broadcast.timezone||'')||!m.broadcast.timezone?'+09:00':'+09:00';
    const day=String(last.aired).slice(0,10);
    let t=new Date(day+'T'+m.broadcast.time+':00'+tz).getTime();
    if(isNaN(t))continue;
-   while(t<=now)t+=7*864e5;
-   const ep=(last.mal_id||eps.length)+1;
-   out.push({name:a.name,n:{airingAt:Math.round(t/1000),episode:ep},mt:m.title_english||m.title||'',c:(m.images&&m.images.jpg&&m.images.jpg.image_url)||'',tot:m.episodes||0});
+   let ep=last.mal_id||eps.length;
+   while(t<=now){t+=7*864e5;ep++}
+   /* native sync needs an id. Use the AniList id if we know it; else a negative MAL id, which can never clash with an AniList id */
+   const al=(String(a.siteUrl||'').match(/anilist\.co\/anime\/(\d+)/)||[])[1];
+   const prev=(airing||[]).find(x=>x.name===a.name&&x.mid>0);
+   const mid=al?+al:prev?prev.mid:-m.mal_id;
+   out.push({name:a.name,n:{airingAt:Math.round(t/1000),episode:ep},mt:m.title_english||m.title||'',c:(m.images&&m.images.jpg&&m.images.jpg.image_url)||'',tot:m.episodes||0,mid});
   }catch(e){fails++;if(fails>=3)break}
  }
  if(!out.length)return false;
@@ -8044,6 +8065,12 @@ var M=window.yMedia={ctl:null,_on:0,_own:'',_t:0,_s:0,_reg:0,_k:'',
  paused:function(title,text){clearTimeout(M._t);M._t=setTimeout(function(){if(!M._on)return;M._send(false,title,text);clearTimeout(M._s);M._s=setTimeout(function(){M.end()},15*60000)},700)},
  end:function(){clearTimeout(M._t);clearTimeout(M._s);var P=pl();M._on=0;M._k='';M._own='';M.ctl=null;if(P)try{P.stop()}catch(e){}}};
 })();
+</script>
+<script id="yuki-lay-init">/* v48.04 Library layout: Grid (big cards) or List (compact rows, like the older look) */
+var yLay='grid';try{yLay=localStorage.getItem('yukiLibLay')==='list'?'list':'grid'}catch(e){}
+function layBar(){return'<div class="laybar"><button class="'+(yLay==='grid'?'on':'')+'" onclick="setLay(\'grid\')">▦ Grid</button><button class="'+(yLay==='list'?'on':'')+'" onclick="setLay(\'list\')">☰ List</button></div>'}
+function setLay(v){yLay=v==='list'?'list':'grid';try{localStorage.setItem('yukiLibLay',yLay)}catch(e){}document.body.classList.toggle('lay-list',yLay==='list');try{render()}catch(e){}}
+document.body.classList.toggle('lay-list',yLay==='list');
 </script>
 <!-- Yuki Live removed (v47.94): one-time cleanup of its saved chat and settings -->
 <script id="yuki-live-cleanup">try{localStorage.removeItem('yukiLiveHist_v1');localStorage.removeItem('yukiLivePrefs_v1')}catch(e){}</script>
