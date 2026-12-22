@@ -114,5 +114,12 @@ function cut(text, from, to) {
     assert(/Not published/.test(note.textContent));
   });
 
+  await test('home screen has an Anime News row that respects the news flag', async () => {
+    const h = read('index.html');
+    assert(/\$\{hAir\(\)\}\s*\n\$\{window\.hNews\?window\.hNews\(\):''\}/.test(h), 'vHome0 must render hNews');
+    assert(/window\.hNews=function\(\)\{if\(window\.__yOff&&window\.__yOff\.news\)return''/.test(h), 'news flag must hide the row');
+    assert(/id="yHomeNewsRow"/.test(h) && /\.hn-card\[data-ix/.test(h), 'row and image fill must exist');
+  });
+
   process.exit(failed ? 1 : 0);
 })();
