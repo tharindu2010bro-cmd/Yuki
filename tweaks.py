@@ -35,7 +35,7 @@ for name, url in IMAGES.items():
             s = s.replace(url, '/img/' + name)
             print('image ok', name, len(data))
     except Exception as e:
-        print('image fail', name, e)
+        print('::warning::image download failed, the app will use the online copy:', name, e)
 
 # 3. Bottom spacing
 head('<style>html:root{--yw:10px !important}</style>')
@@ -57,7 +57,7 @@ WD = r"""<script>(function(){
 setTimeout(function(){try{
 var f=document.getElementById('yOtaFrame'),d=f?f.contentDocument:document,
 m=d&&d.getElementById('main');
-if(m&&m.children.length)return;
+if(m&&m.children.length&&!m.querySelector(':scope>.skg'))return;
 if(sessionStorage.getItem('yWd'))return;
 sessionStorage.setItem('yWd','1');
 localStorage.removeItem('yukiOta_v1');
