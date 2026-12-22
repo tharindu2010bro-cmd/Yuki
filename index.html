@@ -34,7 +34,7 @@ CHANGELOG: v48.15: OTA is strict (config + app.sha256 required, mismatch/missing
 <!-- head: anon -->
 <script>try{if(window.Capacitor||location.hostname==='localhost'){var _s=document.createElement('style');_s.id='yApkUi';_s.textContent='html:root{--yw:10px !important}*,*::before,*::after{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}body{background-attachment:scroll !important}.av.lg,.lvg,.lvg .sh,.lvg .tw,.lvu-in i,.dd.active .ddr i{animation:none !important}';document.head.appendChild(_s)}}catch(e){}</script>
 <!-- head: anon: OTA page swap is ON. While the downloaded copy loads in the iframe, a -->
-<script>window.YUKI_BUILD='48.15';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
+<script>window.YUKI_BUILD='48.16';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
 (function(){try{var B=window.YUKI_BUILD,o=localStorage.getItem('yukiOta_v1');if(!o)return;if(window.YUKI_OTA===false){localStorage.removeItem('yukiOta_v1');localStorage.removeItem('yukiOtaTry');return}var j=JSON.parse(o),n=+(localStorage.getItem('yukiOtaTry')||0);
 function c(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<4;i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y?1:-1}return 0}
 var d=c(j.build,B);if(d<=0){if(d<0)localStorage.removeItem('yukiOta_v1');return}
@@ -165,6 +165,12 @@ nav button{flex:1;background:0;border:0;color:var(--s);font-size:.72rem;display:
 .ai{display:flex;gap:12px;padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--line);align-items:center}.ai:hover{background:rgba(124,58,237,.1)}.ai img{width:40px;height:54px;object-fit:cover;border-radius:6px}
 .pcard{display:flex;align-items:center;gap:16px;background:var(--pcard);border:1px solid var(--b);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--card-shadow)}.pcard>div:last-child{flex:1}
 .ht4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.ht4>div{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:10px 4px;text-align:center;box-shadow:var(--card-shadow)}.ht4 i{font-style:normal;font-size:1.05rem}.ht4 b{display:block;font-size:1.3rem;color:var(--a)}.ht4 span{font-size:.7rem;color:var(--s);text-transform:uppercase}
+.hn-head .hn-r{display:flex;align-items:center;gap:6px}.hn-ref{width:30px;height:30px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%}.hn-ref.spin svg{animation:hnspin .9s linear infinite}@keyframes hnspin{to{transform:rotate(360deg)}}
+.hn-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.hn-row::-webkit-scrollbar{display:none}
+.hn-card{flex:0 0 78%;max-width:300px;scroll-snap-align:start;background:var(--card);border:1px solid var(--b);border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:var(--card-shadow)}.hn-card:active{transform:scale(.97)}
+.hn-th{position:relative;height:130px;background:linear-gradient(135deg,rgba(124,58,237,.45),rgba(56,189,248,.2));display:flex;align-items:center;justify-content:center}.hn-ph{opacity:.6;color:#fff}.hn-ph .yi{width:2.4rem;height:2.4rem}.hn-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hn-t{padding:10px 12px 2px;font-weight:700;font-size:.88rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:3.9em}.hn-m{padding:2px 12px 12px;font-size:.7rem;opacity:.65}
+.hn-sk .hn-t i{display:block;height:10px;border-radius:6px;background:var(--inner);margin:6px 0;width:90%}.hn-msg{padding:16px;text-align:center;opacity:.7;font-size:.8rem}
 .sec{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 8px;font-weight:800;font-size:1rem}.sec button{background:0;border:0;color:var(--p);font-size:.78rem;font-weight:700;cursor:pointer}
 .hs{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory}.hs::-webkit-scrollbar{display:none}
 .ac{flex:0 0 120px;scroll-snap-align:start;background:var(--card);border:1px solid var(--b);border-radius:14px;overflow:hidden;cursor:pointer;box-shadow:var(--card-shadow)}.ac.soon{border-color:var(--ok);box-shadow:var(--soon-shadow)}
@@ -3016,6 +3022,7 @@ ${hCar()}
 ${lvSafe()}${todayChip()}
 ${nextUpWidget()}
 ${hAir()}
+${window.hNews?window.hNews():''}
 ${cont.length?`<div class="sec cw-head"><span>▶️ Continue Watching</span><button onclick="lib('ongoing')">SEE ALL ›</button></div>`+cont.map(([a,i])=>cwSlide(a,i)).join(''):''}
 ${hSeq()}
 ${hBackup()}`}
@@ -5873,9 +5880,9 @@ function next(){if(k>=tries.length)return mlink(u);return tries[k++]().then(func
 return next()}
 /* feeds without pictures (ANN, some MAL): read each article's og:image via native HTTP, then proxies, then microlink; a few at a time */
 function fillImgs(){if(st.loading)return;st.items.forEach(function(it,ix){if(it.i||imgTried[it.l]||imgN>=140||imgQ.length>=70)return;imgN++;imgTried[it.l]=1;imgQ.push(ix)});pump()}
-function pump(){while(imgBusy<3&&imgQ.length){var ix=imgQ.shift(),it=st.items[ix];if(!it)continue;imgBusy++;(function(ix,it){titleCover(it.t).then(function(u0){return u0||getOg(it.l)}).then(function(u){if(u&&/^https?:/.test(u)){it.i=u;var c=document.querySelector('.nw-card[data-ix="'+ix+'"] .nw-th');if(c&&!c.querySelector('img')){var im=document.createElement('img');im.referrerPolicy='no-referrer';im.loading='lazy';im.src=u;im.onerror=function(){im.remove()};c.appendChild(im)}}}).catch(function(){}).then(function(){imgBusy--;if(!imgQ.length&&!imgBusy){try{localStorage.setItem(KEY,JSON.stringify({items:st.items,ts:st.ts}))}catch(e){}}pump()})})(ix,it)}}
+function pump(){while(imgBusy<3&&imgQ.length){var ix=imgQ.shift(),it=st.items[ix];if(!it)continue;imgBusy++;(function(ix,it){titleCover(it.t).then(function(u0){return u0||getOg(it.l)}).then(function(u){if(u&&/^https?:/.test(u)){it.i=u;document.querySelectorAll('.nw-card[data-ix="'+ix+'"] .nw-th,.hn-card[data-ix="'+ix+'"] .hn-th').forEach(function(c){if(c.querySelector('img'))return;var im=document.createElement('img');im.referrerPolicy='no-referrer';im.loading='lazy';im.src=u;im.onerror=function(){im.remove()};c.appendChild(im)})}}).catch(function(){}).then(function(){imgBusy--;if(!imgQ.length&&!imgBusy){try{localStorage.setItem(KEY,JSON.stringify({items:st.items,ts:st.ts}))}catch(e){}}pump()})})(ix,it)}}
 function paint(){var $=function(i){return document.getElementById(i)};if($('yNewsBody'))$('yNewsBody').innerHTML=cards();if($('yNewsStat'))$('yNewsStat').innerHTML=statHtml()+infoHtml();if($('yNewsChips'))$('yNewsChips').innerHTML=chips();
-var r=$('yNewsRef');if(r){r.classList.toggle('spin',st.loading);r.querySelector('span').textContent=st.loading?'Loading':'Refresh'}try{fillImgs()}catch(e){}}
+var r=$('yNewsRef');if(r){r.classList.toggle('spin',st.loading);r.querySelector('span').textContent=st.loading?'Loading':'Refresh'}try{homePaint()}catch(e){}try{fillImgs()}catch(e){}}
 window.yNewsOpen=function(i){var n=st.items[i];if(n&&n.l)window.open(n.l,'_blank')};
 window.yNewsProxy=function(){var u=prompt('Paste your Cloudflare Worker URL (https://….workers.dev)',WORKER||'');if(u&&/^https:\/\//.test(u.trim()))window.setYukiProxy(u.trim())};
 window.yNewsSrc=function(k){st.src=k;paint()};
@@ -5890,6 +5897,14 @@ await Promise.all([fin('ann',feed(SRC[0])),fin('mal',feed(SRC[1])),fin('cr',feed
 commit();st.loading=false;st.more=true;paint();
 try{var jk=await jkP;if(jk&&jk.length){got=got.concat(jk);st.stat.mal='ok';commit()}}catch(e){}
 st.more=false;fail();paint()};
+/* v48.16 · Anime News row on the Home screen (reuses the loader, cache and images above) */
+function homeRow(){var L=st.items.slice(0,12);
+if(!L.length){if(st.loading){var k='';for(var j=0;j<3;j++)k+='<div class="hn-card hn-sk"><div class="hn-th"></div><div class="hn-t"><i></i><i style="width:60%"></i></div></div>';return k}
+return'<div class="hn-msg">'+(st.err?'Could not load news. Tap refresh to retry.':'No news yet.')+'</div>'}
+return L.map(function(i){var ix=st.items.indexOf(i);return'<div class="hn-card" data-ix="'+ix+'" onclick="yNewsOpen('+ix+')"><div class="hn-th"><span class="hn-ph"><y-i class="yi solo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M4 7l16 10M20 7 4 17M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5"/></svg></y-i></span>'+(i.i?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(i.i)+'" alt="" onerror="this.remove()">':'')+'</div><div class="hn-t">'+esc(i.t)+'</div><div class="hn-m">'+esc(i.sn||'')+' · '+ago(i.ts)+'</div></div>'}).join('')}
+function homePaint(){var r=document.getElementById('yHomeNewsRow');if(!r)return;var x=r.scrollLeft;r.innerHTML=homeRow();r.scrollLeft=x;var b=document.getElementById('yHomeNewsRef');if(b)b.classList.toggle('spin',st.loading)}
+window.hNews=function(){if(window.__yOff&&window.__yOff.news)return'';setTimeout(function(){try{yNewsLoad(false);homePaint()}catch(e){}},0);
+return'<div class="sec hn-head"><span><y-i class="yi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v14H6a2 2 0 0 1-2-2z"/><path d="M16 9h4v8a2 2 0 0 1-2 2h-2"/><path d="M7 9h6M7 12h6M7 15h4"/></svg></y-i>Anime News</span><span class="hn-r"><button id="yHomeNewsRef" class="hn-ref'+(st.loading?' spin':'')+'" aria-label="Refresh news" onclick="yNewsLoad(true)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button><button onclick="go(\'news\')">SEE ALL ›</button></span></div><div class="hn-row" id="yHomeNewsRow">'+homeRow()+'</div>'};
 window.vNews=function(){setTimeout(function(){yNewsLoad(false);paint()},0);
 return'<div class="nw-top"><div class="nw-sub"><b>Latest headlines</b>ANN · MAL · Crunchyroll</div><button id="yNewsRef" onclick="yNewsLoad(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span>Refresh</span></button></div><div class="nw-chips" id="yNewsChips">'+chips()+'</div><div id="yNewsStat">'+statHtml()+infoHtml()+'</div><div id="yNewsBody">'+cards()+'</div>'};
 })();
