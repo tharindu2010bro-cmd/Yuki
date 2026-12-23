@@ -32,6 +32,17 @@ jobs:
           path: ~/.android/debug.keystore
           key: yuki-debug-keystore-v1
 
+      - name: Create the signing key once (the cache then keeps it)
+        run: |
+          mkdir -p ~/.android
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 36500 -dname "CN=Android Debug,O=Android,C=US"
+            echo "created a NEW signing key"
+          else
+            echo "using the cached signing key"
+          fi
+
       - name: Stable signing key (optional - add secret DEBUG_KEYSTORE_B64 so updates never fail with "App not installed")
         env:
           KS: ${{ secrets.DEBUG_KEYSTORE_B64 }}
@@ -161,6 +172,12 @@ jobs:
       - name: Build APK
         working-directory: android
         run: ./gradlew assembleDebug
+
+      - name: Show the signing fingerprint (it must be the same on every build)
+        run: |
+          keytool -list -keystore ~/.android/debug.keystore -storepass android | tee /tmp/fp.txt
+          echo "### Signing key" >> "$GITHUB_STEP_SUMMARY"
+          grep -i "fingerprint" /tmp/fp.txt >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Publish APK to Releases
         uses: softprops/action-gh-release@v2
