@@ -522,6 +522,50 @@ public class YukiSync {
         }
     }
 
+    /**
+     * MyAnimeList fallback entry (negative id): rolls the weekly slot forward and asks Jikan whether the show
+     * is still airing. Returns null once it has ended. With ask=false, or if Jikan fails, only the slot moves.
+     */
+    static JSONObject rollMal(JSONObject o, boolean ask) throws Exception {
+        long now = System.currentTimeMillis();
+        long at = o.getLong("at");
+        int ep = o.getInt("ep");
+        while (at <= now - 30 * 60 * 1000L) { at += 7 * DAY; ep++; }
+        int tot = o.optInt("tot", 0);
+        if (ask) {
+            HttpURLConnection h = null;
+            try {
+                h = (HttpURLConnection) new URL("https://api.jikan.moe/v4/anime/" + (-o.getLong("id"))).openConnection();
+                h.setConnectTimeout(3000);
+                h.setReadTimeout(3000);
+                if (h.getResponseCode() == 200) {
+                    BufferedReader br = new BufferedReader(new InputStreamReader(h.getInputStream(), StandardCharsets.UTF_8));
+                    StringBuilder sb = new StringBuilder();
+                    String line;
+                    while ((line = br.readLine()) != null) sb.append(line);
+                    br.close();
+                    JSONObject d = new JSONObject(sb.toString()).getJSONObject("data");
+                    if ("Finished Airing".equals(d.optString("status"))) {
+                        /* keep a last episode that is still ahead */
+                        tot = d.optInt("episodes", tot);
+                        if (tot <= 0 || ep > tot) return null;
+                    } else {
+                        tot = d.optInt("episodes", tot);
+                    }
+                }
+            } catch (Exception ex) {
+                android.util.Log.w("YukiSync", "Jikan check failed", ex);
+            } finally {
+                if (h != null) h.disconnect();
+            }
+        }
+        if (tot > 0 && ep > tot) return null;
+        o.put("at", at);
+        o.put("ep", ep);
+        o.put("tot", tot);
+        return o;
+    }
+
     /** Network refresh: asks AniList for the next episode of every tracked show, then re-arms alerts and updates the widget. */
     static void refresh(Context c) {
         JSONArray items = items(c);
@@ -536,9 +580,18 @@ public class YukiSync {
             }
             if (ids.length() > 0) fetch(ids, byId);
             JSONArray next = new JSONArray();
+            /* a broadcast receiver has little time, so Jikan checks share a small budget */
+            long stop = System.currentTimeMillis() + 5000L;
             for (int i = 0; i < items.length(); i++) {
                 JSONObject o = items.getJSONObject(i);
                 JSONObject m = byId.get(o.getLong("id"));
+                if (o.getLong("id") < 0) {
+                    boolean ask = System.currentTimeMillis() < stop;
+                    JSONObject r = rollMal(o, ask);
+                    if (r != null) next.put(r);
+                    if (ask) SystemClock.sleep(400); // Jikan allows about 3 requests a second
+                    continue;
+                }
                 if (m == null) { next.put(o); continue; }
                 JSONObject n = m.optJSONObject("nextAiringEpisode");
                 if (n == null) continue;
