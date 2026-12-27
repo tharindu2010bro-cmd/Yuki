@@ -106,6 +106,16 @@ public class YukiAudioService extends Service {
         return START_NOT_STICKY;
     }
 
+    /** start() calls waiting to hear whether the notification really came up. */
+    static final java.util.Queue<com.getcapacitor.PluginCall> pending = new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    private static void answer(String error) {
+        com.getcapacitor.PluginCall c;
+        while ((c = pending.poll()) != null) {
+            if (error == null) c.resolve(); else c.reject(error);
+        }
+    }
+
     /** Called by the plugin (any thread). Updates the notification without starting the service again. */
     void apply(final String t, final String x, final boolean p) {
         main.post(new Runnable() { @Override public void run() { applyNow(t, x, p); } });
@@ -178,7 +188,9 @@ public class YukiAudioService extends Service {
                 lock.release();
             }
             running = true;
+            answer(null);
         } catch (Throwable t3) {
+            answer("media notification failed: " + t3);
             android.util.Log.e("YukiAudio", "notification failed", t3);
             if (!running) stopSelf();
         }
@@ -235,6 +247,7 @@ public class YukiAudioPlugin extends Plugin {
             Boolean pl = call.getBoolean("playing", true);
             boolean playing = pl == null || pl.booleanValue();
             YukiAudioService s = YukiAudioService.inst;
+            YukiAudioService.pending.add(call);
             if (s != null) {
                 s.apply(title, text, playing);
             } else {
@@ -245,9 +258,9 @@ public class YukiAudioPlugin extends Plugin {
                 if (Build.VERSION.SDK_INT >= 26) getContext().startForegroundService(i);
                 else getContext().startService(i);
             }
-            call.resolve();
         } catch (Throwable t) {
             android.util.Log.e("YukiAudio", "start failed", t);
+            YukiAudioService.pending.remove(call);
             call.reject("media start failed: " + t);
         }
     }

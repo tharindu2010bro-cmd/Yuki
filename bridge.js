@@ -76,12 +76,21 @@
 
   /* ---------- Vibration ---------- */
   if (Haptics) {
+    var timers = [];
+    function buzz(ms) {
+      try { Promise.resolve(Haptics.vibrate({ duration: Math.max(10, Math.min(ms, 2000)) })).catch(function () {}); } catch (_) {}
+    }
     def(navigator, 'vibrate', function (p) {
-      var ms = Array.isArray(p) ? p.filter(function (_, i) { return i % 2 === 0; }).reduce(function (a, b) { return a + b; }, 0) : p;
-      ms = +ms || 0;
-      if (ms <= 0) return true; /* vibrate(0) means stop, not buzz */
-      ms = Math.max(10, Math.min(ms, 2000));
-      try { Promise.resolve(Haptics.vibrate({ duration: ms })).catch(function () {}); } catch (_) {}
+      timers.forEach(clearTimeout); timers = []; /* a new call replaces the running pattern; 0 just stops it */
+      var list = Array.isArray(p) ? p : [p], at = 0;
+      list.slice(0, 20).forEach(function (v, i) {
+        var ms = Math.max(0, +v || 0);
+        if (i % 2 === 0 && ms > 0) {
+          if (at === 0) buzz(ms);
+          else timers.push(setTimeout(function () { buzz(ms); }, at));
+        }
+        at += ms;
+      });
       return true;
     });
   }
@@ -90,7 +99,11 @@
   if (LN) {
     var perm = 'default';
     function map(r) { return r === 'granted' ? 'granted' : (r === 'denied' ? 'denied' : 'default'); }
-    try { LN.checkPermissions().then(function (r) { perm = map(r.display); }); } catch (_) {}
+    try {
+      window.yukiNotifReady = LN.checkPermissions()
+        .then(function (r) { perm = map(r.display); return perm; })
+        .catch(function (e) { try { console.warn('[Yuki bridge]', e); } catch (_) {} return perm; });
+    } catch (_) {}
 
     var nid = Date.now() % 2000000000; /* stays inside Android's 32-bit id range */
     function Notif(title, o) {

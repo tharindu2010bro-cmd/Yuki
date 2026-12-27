@@ -2881,6 +2881,7 @@ function epUnrec(n){const d=today(),m=epDet[d];if(!m||!Array.isArray(m[n]))retur
 function mergeED(src){if(!src||typeof src!=='object'||Array.isArray(src))return;for(const k in src){const m=src[k];if(!m||typeof m!=='object')continue;epDet[k]=epDet[k]||{};for(const n in m){const r=m[n];if(!Array.isArray(r)||!(r[0]>=1)||!(r[1]>=r[0]))continue;const c=epDet[k][n];epDet[k][n]=c?[Math.min(c[0],r[0]),Math.max(c[1],r[1])]:[r[0],r[1]]}}saveEpDet()}
 const saveAnimeLog=()=>{try{const ks=Object.keys(animeLog);if(ks.length>1500){ks.sort();ks.slice(0,ks.length-1500).forEach(k=>delete animeLog[k])}storeSet(ALK,JSON.stringify(animeLog))}catch(e){yLog(e)}};
 let notifOn=false;try{notifOn=localStorage.getItem('yukiNotif_v1')==='1'&&(typeof Notification==='undefined'||Notification.permission==='granted')}catch(e){yLog(e)}
+if(window.yukiNotifReady)window.yukiNotifReady.then(p=>setTimeout(()=>{try{if(!notifOn&&p==='granted'&&localStorage.getItem('yukiNotif_v1')==='1'){notifOn=true;render();loadAiring(false)}}catch(e){yLog(e)}},1500));
 let view='home',libF='all',statTab='Overview',q='',editingIndex=null,detailIndex=null,deb,debAC,clicks=0,ct;
 let sortBy='default',genreF='',progF='',airing=null,airBusy=false,airAt=0,airOff=0,airErr=false,airFail=0,dq='',dList=null,trend=null,trendBusy=false,wish=[],dGenre='',dYear='',dFormat='',recs=null,recsBusy=false;
 const AL_GENRES=['Action','Adventure','Comedy','Drama','Ecchi','Fantasy','Horror','Mahou Shoujo','Mecha','Music','Mystery','Psychological','Romance','Sci-Fi','Slice of Life','Sports','Supernatural','Thriller'];
@@ -3679,7 +3680,7 @@ const order=()=>{const p=provider();if(p==='auto')return avail();const o=keyOf(p
 function provider(){const p=rd(PK);return (p==='auto'||NAMES[p])?p:'auto'}
 function setProvider(p){if(p!=='auto'&&!NAMES[p])return;try{localStorage.setItem(PK,p)}catch(e){}syncProviderUI()}
 const hasKey=()=>{const p=provider();return p==='auto'?Object.keys(NAMES).some(keyOf):!!keyOf(p)};
-function storeKey(v,p){v=(v||'').trim();if(!v||!NAMES[p])return false;try{localStorage.setItem(p==='groq'?GK:p==='openrouter'?OK:GMK,v)}catch(e){}return true}
+function storeKey(v,p){v=(v||'').trim();if(!v||!NAMES[p])return false;try{localStorage.setItem(p==='groq'?GK:p==='openrouter'?OK:GMK,v)}catch(e){return false}return true}
 function syncProviderUI(){const el=document.getElementById('ycProviderChat');if(el)el.value=provider()}
 const YC_PREV=(()=>{try{const p=+localStorage.getItem('yukiLastChat_v1')||0;localStorage.setItem('yukiLastChat_v1',String(Date.now()));return p}catch(e){return 0}})();
 function ycExtra(){try{const h=new Date().getHours(),part=h<5?'very late at night':h<12?'morning':h<17?'afternoon':h<21?'evening':'night';let s='- Local time for him now: '+part+' ('+h+':00)\n';if(typeof curStreak==='function'){const k=curStreak();if(k)s+='- His current daily watching streak: '+k+' days\n'}if(YC_PREV){const d=Math.floor((Date.now()-YC_PREV)/864e5);if(d>=2)s+='- He last opened the app '+d+' days ago (you may playfully say you missed him, only once)\n'}return s+'(Mention these only when natural, never list them.)\n'}catch(e){return ''}}
@@ -3856,7 +3857,7 @@ window.ycRemoveKey=function(){const p=provider();if(!NAMES[p])return;try{localSt
 window.ycOpen=function(){prune();saveH();document.getElementById('ycWrap').classList.add('show');syncProviderUI();draw();if(!hasKey())setTimeout(ycToggleSettingsPanel,150);setTimeout(()=>document.getElementById('ycIn').focus(),100)};
 window.ycClose=function(){document.getElementById('ycWrap').classList.remove('show')};
 window.ycToggleKey=function(){ycToggleSettingsPanel()};
-window.ycSaveKey=function(){const el=document.getElementById('ycKeyIn'),p=provider();if(!storeKey(el.value,p))return;el.value='';document.getElementById('ycKey').classList.remove('show');syncProviderUI()};
+window.ycSaveKey=function(){const el=document.getElementById('ycKeyIn'),p=provider();if(!storeKey(el.value,p)){if(el.value.trim())toast('⚠️ API key එක save කරන්න බැරි වුණා');return}el.value='';document.getElementById('ycKey').classList.remove('show');syncProviderUI()};
 window.ycClear=function(){reqId++;busy=false;try{document.getElementById('ycSend').disabled=false}catch(e){}hist=[];saveH();draw()};
 function post(url,headers,body,timeoutMs=25000){return new Promise((res,rej)=>{
  const x=new XMLHttpRequest();x.open('POST',url);x.setRequestHeader('Content-Type','application/json');
@@ -4212,7 +4213,7 @@ async function fastAuto(turns,better){
 /* ===== v16 additions: regenerate, memory, voice, image, AI status, rec cards, mood, quiz, reactions ===== */
 const MK='yukiMem_v1',QK='yukiQuizXP_v1';
 let mem=[];try{mem=JSON.parse(localStorage.getItem(MK))||[]}catch(e){}if(!Array.isArray(mem))mem=[];
-const saveMem=()=>{try{localStorage.setItem(MK,JSON.stringify(mem.slice(-40)))}catch(e){}};
+const saveMem=()=>{try{localStorage.setItem(MK,JSON.stringify(mem.slice(-40)));return true}catch(e){return false}};
 let xtra='',pendImg=null,quiz=null,quizBusy=false,openIdx=-1,keepScroll=null;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const memBlock=()=>mem.length?'\n\nTHINGS YOU REMEMBER about him (saved from earlier chats; use them naturally only when they fit, never recite them as a list, never invent more):\n- '+mem.map(m=>m.t).join('\n- '):'';
@@ -4226,7 +4227,7 @@ async function maybeRemember(txt){
   const m=String(raw).match(/\[[\s\S]*\]/);if(!m)return;
   const arr=JSON.parse(m[0]);let add=0;
   arr.slice(0,3).forEach(s=>{s=String(s||'').trim().slice(0,90);if(!s)return;if(mem.some(x=>x.t.toLowerCase()===s.toLowerCase()))return;mem.push({t:s,ts:Date.now()});add++});
-  if(add){saveMem();try{toast('🧠 Yuki මතක තියාගත්තා')}catch(e){}}
+  if(add){const ok=saveMem();try{toast(ok?'🧠 Yuki මතක තියාගත්තා':'⚠️ Memory එක save කරන්න බැරි වුණා')}catch(e){}}
  }catch(e){}
 }
 window.ycMemOpen=function(){
@@ -4238,7 +4239,7 @@ window.ycMemOpen=function(){
  document.body.appendChild(m);
 };
 window.ycMemDel=function(i){mem.splice(i,1);saveMem();ycMemOpen()};
-window.ycMemAdd=function(){const el=document.getElementById('ycMemIn'),v=el&&el.value.trim();if(!v)return;mem.push({t:v.slice(0,90),ts:Date.now()});saveMem();ycMemOpen()};
+window.ycMemAdd=function(){const el=document.getElementById('ycMemIn'),v=el&&el.value.trim();if(!v)return;mem.push({t:v.slice(0,90),ts:Date.now()});if(!saveMem())toast('⚠️ Memory එක save කරන්න බැරි වුණා');ycMemOpen()};
 window.ycMemClear=function(){mem=[];saveMem();ycMemOpen()};
 
 /* --- v48.08 · chat history + memory in backups (only plain text fields go in or come back) --- */

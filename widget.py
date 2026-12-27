@@ -498,8 +498,8 @@ public class YukiSync {
             body.put("variables", new JSONObject().put("ids", ids));
             h = (HttpURLConnection) new URL("https://graphql.anilist.co").openConnection();
             h.setRequestMethod("POST");
-            h.setConnectTimeout(10000);
-            h.setReadTimeout(15000);
+            h.setConnectTimeout(4000);
+            h.setReadTimeout(4000);
             h.setDoOutput(true);
             h.setRequestProperty("Content-Type", "application/json");
             h.setRequestProperty("Accept", "application/json");
@@ -523,42 +523,37 @@ public class YukiSync {
     }
 
     /**
-     * MyAnimeList fallback entry (negative id): rolls the weekly slot forward and asks Jikan whether the show
-     * is still airing. Returns null once it has ended. With ask=false, or if Jikan fails, only the slot moves.
+     * MyAnimeList fallback entry (negative id): once its slot has passed, asks Jikan whether the show is still
+     * airing and only then rolls the slot forward. Returns null once it has ended. Throws if Jikan could not
+     * confirm, so the caller keeps the old entry and retries.
      */
-    static JSONObject rollMal(JSONObject o, boolean ask) throws Exception {
+    static JSONObject rollMal(JSONObject o) throws Exception {
         long now = System.currentTimeMillis();
         long at = o.getLong("at");
         int ep = o.getInt("ep");
-        while (at <= now - 30 * 60 * 1000L) { at += 7 * DAY; ep++; }
+        if (at > now - 30 * 60 * 1000L) return o; // slot still ahead, nothing to confirm
         int tot = o.optInt("tot", 0);
-        if (ask) {
-            HttpURLConnection h = null;
-            try {
-                h = (HttpURLConnection) new URL("https://api.jikan.moe/v4/anime/" + (-o.getLong("id"))).openConnection();
-                h.setConnectTimeout(3000);
-                h.setReadTimeout(3000);
-                if (h.getResponseCode() == 200) {
-                    BufferedReader br = new BufferedReader(new InputStreamReader(h.getInputStream(), StandardCharsets.UTF_8));
-                    StringBuilder sb = new StringBuilder();
-                    String line;
-                    while ((line = br.readLine()) != null) sb.append(line);
-                    br.close();
-                    JSONObject d = new JSONObject(sb.toString()).getJSONObject("data");
-                    if ("Finished Airing".equals(d.optString("status"))) {
-                        /* keep a last episode that is still ahead */
-                        tot = d.optInt("episodes", tot);
-                        if (tot <= 0 || ep > tot) return null;
-                    } else {
-                        tot = d.optInt("episodes", tot);
-                    }
-                }
-            } catch (Exception ex) {
-                android.util.Log.w("YukiSync", "Jikan check failed", ex);
-            } finally {
-                if (h != null) h.disconnect();
-            }
+        HttpURLConnection h = null;
+        String status;
+        try {
+            h = (HttpURLConnection) new URL("https://api.jikan.moe/v4/anime/" + (-o.getLong("id"))).openConnection();
+            h.setConnectTimeout(2000);
+            h.setReadTimeout(2000);
+            if (h.getResponseCode() != 200) throw new java.io.IOException("Jikan HTTP " + h.getResponseCode());
+            BufferedReader br = new BufferedReader(new InputStreamReader(h.getInputStream(), StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = br.readLine()) != null) sb.append(line);
+            br.close();
+            JSONObject d = new JSONObject(sb.toString()).getJSONObject("data");
+            status = d.optString("status");
+            tot = d.optInt("episodes", tot);
+        } finally {
+            if (h != null) h.disconnect();
         }
+        if ("Finished Airing".equals(status)) return null;
+        if (!"Currently Airing".equals(status)) throw new java.io.IOException("Jikan status: " + status);
+        while (at <= now - 30 * 60 * 1000L) { at += 7 * DAY; ep++; }
         if (tot > 0 && ep > tot) return null;
         o.put("at", at);
         o.put("ep", ep);
@@ -570,6 +565,9 @@ public class YukiSync {
     static void refresh(Context c) {
         JSONArray items = items(c);
         if (items.length() == 0) return;
+        /* a broadcast receiver has little time: no new Jikan request starts after this */
+        long stop = System.currentTimeMillis() + 5000L;
+        boolean unconfirmed = false;
         try {
             Map<Long, JSONObject> byId = new HashMap<Long, JSONObject>();
             JSONArray ids = new JSONArray();
@@ -580,16 +578,20 @@ public class YukiSync {
             }
             if (ids.length() > 0) fetch(ids, byId);
             JSONArray next = new JSONArray();
-            /* a broadcast receiver has little time, so Jikan checks share a small budget */
-            long stop = System.currentTimeMillis() + 5000L;
             for (int i = 0; i < items.length(); i++) {
                 JSONObject o = items.getJSONObject(i);
                 JSONObject m = byId.get(o.getLong("id"));
                 if (o.getLong("id") < 0) {
-                    boolean ask = System.currentTimeMillis() < stop;
-                    JSONObject r = rollMal(o, ask);
-                    if (r != null) next.put(r);
-                    if (ask) SystemClock.sleep(400); // Jikan allows about 3 requests a second
+                    boolean passed = o.getLong("at") <= System.currentTimeMillis() - 30 * 60 * 1000L;
+                    if (passed && System.currentTimeMillis() >= stop) { next.put(o); unconfirmed = true; continue; }
+                    try {
+                        JSONObject r = rollMal(o);
+                        if (r != null) next.put(r);
+                    } catch (Exception ex) {
+                        next.put(o);
+                        unconfirmed = true;
+                    }
+                    if (passed) SystemClock.sleep(400); // Jikan allows about 3 requests a second
                     continue;
                 }
                 if (m == null) { next.put(o); continue; }
@@ -603,7 +605,9 @@ public class YukiSync {
             save(c, sp(c).getBoolean("enabled", false), next);
             arm(c);
             pushWidget(c, next);
-            sp(c).edit().putLong("last", System.currentTimeMillis()).putInt("fails", 0).remove("error").apply();
+            sp(c).edit().putLong("last", System.currentTimeMillis()).apply();
+            if (unconfirmed) failed(c, "Jikan not confirmed");
+            else sp(c).edit().putInt("fails", 0).remove("error").apply();
         } catch (Exception ex) {
             // keep the old alerts and widget alive, then retry
             arm(c);
