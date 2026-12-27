@@ -55,27 +55,33 @@
 
     /* ---------- File save / export (a[download] with blob:/data: link) ---------- */
     var origClick = HTMLAnchorElement.prototype.click;
-    HTMLAnchorElement.prototype.click = function () {
-      var a = this;
-      if (a.hasAttribute('download') && /^(blob|data):/.test(a.href)) {
+    function isSave(a) { return a.hasAttribute('download') && /^(blob|data):/.test(a.href); }
+    function save(a) {
         var name = a.getAttribute('download') || 'file';
         fetch(a.href).then(function (r) { return r.blob(); })
           .then(function (b) { return writeTemp(b, name); })
           .then(function (uri) { return Share.share({ title: name, files: [uri], dialogTitle: 'Save ' + name }); })
           .then(function () { toast('📁 ' + name); })
           .catch(function (e) { if (!isCancel(e)) { try { console.warn('[Yuki bridge]', e); } catch (_) {} toast('⚠️ Could not save file'); } });
-        return;
-      }
+    }
+    HTMLAnchorElement.prototype.click = function () {
+      if (isSave(this)) { save(this); return; }
       return origClick.apply(this, arguments);
     };
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest && e.target.closest('a[download]');
+      if (a && isSave(a) && !e.defaultPrevented) { e.preventDefault(); save(a); }
+    });
   }
 
   /* ---------- Vibration ---------- */
   if (Haptics) {
     def(navigator, 'vibrate', function (p) {
       var ms = Array.isArray(p) ? p.filter(function (_, i) { return i % 2 === 0; }).reduce(function (a, b) { return a + b; }, 0) : p;
-      ms = Math.max(10, Math.min(+ms || 0, 2000));
-      try { Haptics.vibrate({ duration: ms }); } catch (_) {}
+      ms = +ms || 0;
+      if (ms <= 0) return true; /* vibrate(0) means stop, not buzz */
+      ms = Math.max(10, Math.min(ms, 2000));
+      try { Promise.resolve(Haptics.vibrate({ duration: ms })).catch(function () {}); } catch (_) {}
       return true;
     });
   }
@@ -86,14 +92,21 @@
     function map(r) { return r === 'granted' ? 'granted' : (r === 'denied' ? 'denied' : 'default'); }
     try { LN.checkPermissions().then(function (r) { perm = map(r.display); }); } catch (_) {}
 
+    var nid = Date.now() % 2000000000; /* stays inside Android's 32-bit id range */
     function Notif(title, o) {
       o = o || {};
+      var self = this;
+      this.onerror = null;
       this.title = title; this.body = o.body || ''; this.close = function () {}; this.onclick = null;
       try {
-        LN.schedule({ notifications: [{
-          id: Math.floor(Date.now() % 2147483000) + Math.floor(Math.random() * 500),
+        Promise.resolve(LN.schedule({ notifications: [{
+          id: ++nid,
           title: String(title || ''), body: String(o.body || '')
-        }] });
+        }] })).catch(function (e) {
+          try { console.warn('[Yuki bridge]', e); } catch (_) {}
+          if (typeof self.onerror === 'function') self.onerror(e);
+          toast(String(title || '') + (o.body ? ' — ' + o.body : ''));
+        });
       } catch (_) {}
     }
     Notif.requestPermission = async function (cb) {
