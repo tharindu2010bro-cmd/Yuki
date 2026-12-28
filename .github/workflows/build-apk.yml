@@ -121,6 +121,9 @@ jobs:
       - name: Picture-in-picture (native, lets the video player float over other apps)
         run: python3 pip.py
 
+      - name: In-app APK update
+        run: python3 apkupdate.py
+
       - name: Stop the build if a native feature is missing
         run: |
           J=android/app/src/main/java
@@ -179,12 +182,17 @@ jobs:
           echo "### Signing key" >> "$GITHUB_STEP_SUMMARY"
           grep -i "fingerprint" /tmp/fp.txt >> "$GITHUB_STEP_SUMMARY" || true
 
+      - name: Version file for the in-app updater
+        run: echo "${{ github.run_number }}" > version.txt
+
       - name: Publish APK to Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
           name: Latest APK
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          files: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            version.txt
 
       - name: Remove unused logo files
         continue-on-error: true
