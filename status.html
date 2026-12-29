@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0c0a16">
+<meta name="theme-color" content="#04060f">
 <title>Yuki’s API Status · v3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0c0a16;--card:#151226;--line:#2a2447;--t:#ece8fb;--s:#9a93b8;--up:#34d399;--slow:#fbbf24;--down:#fb7185;--pink:#f5a3d0;--idle:#3a3358}
 *{box-sizing:border-box;margin:0}
@@ -43,6 +43,36 @@ input{width:100%;margin:10px 0 6px;padding:11px 12px;border-radius:12px;border:1
 .note{font-size:.8rem;color:var(--s);margin-top:18px}
 @media (prefers-reduced-motion:reduce){.run .dot{animation:none}}
 </style>
+<style id="hud">
+:root{--bg:#04060f;--card:rgba(14,22,44,.62);--line:rgba(94,234,255,.18);--t:#e6f6ff;--s:#8ca3c4;--up:#2dffb3;--slow:#ffc94d;--down:#ff4d7d;--pink:#5eeaff;--idle:#253255}
+body{font-family:'Exo 2',system-ui,sans-serif;background:var(--bg);min-height:100vh;padding-left:14px;padding-right:14px}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(50% 35% at 10% 0%,rgba(94,234,255,.18),transparent 70%),radial-gradient(45% 40% at 100% 20%,rgba(167,92,255,.2),transparent 70%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;opacity:.5;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:42px 42px;-webkit-mask:linear-gradient(#000,transparent 75%);mask:linear-gradient(#000,transparent 75%)}
+main{max-width:760px}
+h1,h2,.top,.kpi b,#tabs button{font-family:Orbitron,'Exo 2',sans-serif}
+h1{font-size:1.7rem;letter-spacing:1px;text-shadow:0 0 18px currentColor}
+.top{letter-spacing:4px;text-transform:uppercase;color:var(--pink)}
+h2{font-size:.8rem;letter-spacing:2.5px;text-transform:uppercase}
+.card,.kpi,.gauge{background:var(--card);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(12px);box-shadow:0 0 24px rgba(94,234,255,.07),inset 0 1px 0 rgba(255,255,255,.05)}
+button{border-radius:10px;background:linear-gradient(135deg,#5eeaff,#a75cff);color:#04060f;box-shadow:0 0 16px rgba(94,234,255,.25)}
+input,.ed select,.ed textarea{background:rgba(4,8,20,.8);border-color:var(--line);border-radius:10px}
+.strip i{width:10px;border-radius:2px}.strip i.up,.strip i.down{box-shadow:0 0 8px currentColor}
+.mv{background:var(--idle);color:var(--t);box-shadow:none}
+#tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:6px 0 10px;background:rgba(4,6,15,.88);backdrop-filter:blur(10px)}
+#tabs button{flex:1;white-space:nowrap;font-size:.68rem;letter-spacing:1.5px;padding:10px;background:transparent;color:var(--s);border:1px solid var(--line);box-shadow:none}
+#tabs button[aria-selected=true]{color:var(--pink);border-color:var(--pink);box-shadow:0 0 14px rgba(94,234,255,.35)}
+section[data-t]{display:none}section[data-t].on{display:block}
+.hud{display:grid;grid-template-columns:auto 1fr;gap:10px;margin:12px 0}
+.gauge{display:grid;place-items:center;padding:12px}
+.gauge svg{width:130px;height:130px}.gauge text{fill:var(--t);font:700 22px Orbitron,sans-serif}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{padding:10px 12px}.kpi b{display:block;font-size:1.25rem;color:var(--pink)}.kpi span{font-size:.75rem;color:var(--s)}
+.wide{padding:12px;margin-bottom:12px}.wide svg{width:100%;height:60px}
+.gh{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-top:1px solid var(--line);font-size:.85rem}
+.gh:first-child{border-top:0}.gh a{color:var(--t);overflow-wrap:anywhere}.gh span{color:var(--s);white-space:nowrap}
+.hide{display:none!important}
+@media (max-width:420px){.hud{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <main>
@@ -51,19 +81,44 @@ input{width:100%;margin:10px 0 6px;padding:11px 12px;border-radius:12px;border:1
 <p class="sub" id="meta">Running live checks from your browser</p>
 <p class="sub" id="hostb" style="margin-top:-8px"></p>
 <p class="sub" id="devb" style="margin-top:-8px"></p>
+<nav id="tabs" role="tablist" aria-label="Sections"></nav>
+<section data-t="Overview">
+<div class="hud">
+ <div class="gauge"><svg viewBox="0 0 120 120" role="img" aria-label="Health score"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--idle)" stroke-width="9"/><circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="var(--up)" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 60 60)"/><text id="score" x="60" y="68" text-anchor="middle">--</text></svg></div>
+ <div class="kpis"><div class="kpi"><b id="kUp">–</b><span>Online</span></div><div class="kpi"><b id="kBad">–</b><span>Slow / down</span></div><div class="kpi"><b id="kMs">–</b><span>Average ms</span></div><div class="kpi"><b id="kClk">–</b><span>Local time</span></div></div>
+</div>
+<div class="card wide"><span class="sub">Average latency, recent checks</span><svg id="spk" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="var(--pink)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
 <div class="strip" id="strip" aria-hidden="true"></div>
 <div class="bar">
   <button id="go">Check now</button>
   <label><input type="checkbox" id="auto" checked style="width:auto;margin:0"> Auto-refresh every 60 s</label>
 </div>
+</section>
+<section data-t="Services">
+<input id="flt" type="search" aria-label="Filter services" placeholder="Search services">
+<label><input type="checkbox" id="prob" style="width:auto;margin:0"> Show problems only</label>
 <div id="list"></div>
+</section>
+<section data-t="Overview">
 <div class="bar" style="margin:16px 0 6px"><button id="cpr" type="button">Copy report</button><button id="shr" type="button" hidden>Share report</button><label id="awl" hidden><input type="checkbox" id="awk" style="width:auto;margin:0"> Keep screen on</label></div>
 <div class="bar" style="margin-bottom:6px"><label><input type="checkbox" id="alr" style="width:auto;margin:0"> Alert me when something goes down (sound + notification)</label><button id="tst" type="button">Test alert</button><button id="ncl" type="button" hidden>Clear notifications</button><button id="nset" type="button" hidden>App settings</button></div>
 <p class="note" id="nts" style="margin:0 0 6px" hidden></p>
+</section>
+<section data-t="GitHub">
+<div class="bar"><button id="ghref" type="button">Refresh</button><button id="apk" type="button">Download latest APK</button></div>
+<p class="note" id="ghmsg" role="status"></p>
+<h2>Latest release</h2><div class="card" id="gRel"></div>
+<h2>Builds and checks</h2><div class="card" id="gRun"></div>
+<h2>Open pull requests</h2><div class="card" id="gPr"></div>
+<h2>Recent commits</h2><div class="card" id="gCm"></div>
+</section>
+<section data-t="Controls">
 <h2>Yuki app controls</h2>
 <div class="card" id="ctl"></div>
 <div class="bar" style="margin-top:12px"><button id="dis" type="button">Turn off down sources</button><button id="rst" type="button">Reset app’s dead-host cache</button></div>
 <p class="note" style="margin:0 0 6px">Sources are used by Discover search, in this order, and unticked ones are skipped. They apply on this device straight away and go into the config you publish below.</p>
+</section>
+<section data-t="Publish">
 <h2>Publish update to Yuki app</h2>
 <div class="card" style="padding:14px">
  <input id="ghr" aria-label="GitHub repo" placeholder="owner/repo" autocomplete="off">
@@ -87,6 +142,8 @@ input{width:100%;margin:10px 0 6px;padding:11px 12px;border-radius:12px;border:1
 </div>
 <div class="bar" style="margin-top:12px"><button id="pub" type="button">Publish to GitHub</button><button id="dl" type="button">Download config</button></div>
 <p id="pubst" class="note" style="margin:0 0 6px">Publishing writes yuki-config.json to your repo. The Yuki app reads it on launch and every 30 minutes. Logo, notice and maintenance fields you leave empty are removed from the app on the next read. App updates need no publish at all: upload the new index.html and the app notices its higher build number by itself.</p>
+</section>
+<section data-t="Files">
 <h2>Upload files</h2>
 <div class="card" style="padding:14px">
  <input id="upf" type="file" multiple aria-label="Files to upload">
@@ -95,6 +152,8 @@ input{width:100%;margin:10px 0 6px;padding:11px 12px;border-radius:12px;border:1
  <p id="ups" class="note" style="margin:6px 0 0;white-space:pre-line" role="status">Pick one or more files of any type. A file with the same name in the repo is replaced.</p>
 </div>
 <div class="bar" style="margin-top:12px"><button id="upb" type="button">Upload to host</button></div>
+</section>
+<section data-t="Editor">
 <h2>Code editor</h2>
 <div class="card" style="padding:14px">
  <style>.ed button{padding:8px 12px;margin:6px 4px 0 0}.ed select,.ed textarea{width:100%;background:var(--bg);color:var(--t);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit}
@@ -201,11 +260,14 @@ $('Q').onkeydown=function(e){if(e.key==='Enter')$('Find').onclick()};$('Q').onin
 addEventListener('beforeunload',function(e){if(S&&(keep(),S.dirty)){e.preventDefault();e.returnValue=''}});
 })();
 </script>
+</section>
+<section data-t="Controls">
 <details>
   <summary>My proxy (Cloudflare Worker)</summary>
   <input id="wk" type="url" placeholder="https://your-worker.workers.dev" autocomplete="off">
   <button id="sv" type="button">Save proxy URL</button>
 </details>
+</section>
 <p class="note">Green is under 2.5 s, amber is slow, red is down. Grey rows are optional public services (backup routes, Microlink). They are not counted in the headline or alerts, because the app works without them. Services marked “reachable” only prove the host answers, because the browser cannot read their reply.</p>
 </main>
 <script>
@@ -480,6 +542,63 @@ $('pub').onclick=function(){
   }).then(function(r){return r.ok?'Published v'+c.v+'. GitHub Pages can take about a minute.':r.json().then(function(j){return 'Failed: '+(j.message||r.status)})})
   .then(function(m){out.textContent=m;setTimeout(runAll,90000)}).catch(function(e){out.textContent='Failed: '+e.message})})})};
 runAll();
+})();
+</script>
+<script id="hudjs">
+(function(){
+function $(i){return document.getElementById(i)}
+var tabs=$('tabs'),names=['Overview','Services','GitHub','Controls','Publish','Files','Editor'];
+function open(n){
+ document.querySelectorAll('section[data-t]').forEach(function(s){s.classList.toggle('on',s.dataset.t===n)});
+ [].forEach.call(tabs.children,function(b){b.setAttribute('aria-selected',String(b.textContent===n))});
+ try{localStorage.setItem('yuki-status-tab',n)}catch(e){}
+ if(n==='GitHub'&&!loaded)gh()}
+names.forEach(function(n){var b=document.createElement('button');b.type='button';b.role='tab';b.textContent=n;b.onclick=function(){open(n)};tabs.appendChild(b)});
+
+var trend=[],wasBusy=false;
+function stats(){
+ var rows=[].slice.call(document.querySelectorAll('#list .row')),up=0,slow=0,down=0,ms=0,n=0;
+ rows.forEach(function(r){var c=r.classList;if(c.contains('off'))return;
+  if(c.contains('up'))up++;else if(c.contains('slow'))slow++;else if(c.contains('down'))down++;
+  var m=/^(\d+) ms/.exec(r.querySelector('.st').textContent);if(m){ms+=+m[1];n++}});
+ var t=up+slow+down,score=t?Math.round((up+slow*.5)/t*100):0,avg=n?Math.round(ms/n):0;
+ $('score').textContent=t?score+'%':'--';
+ $('arc').setAttribute('stroke-dasharray',score+' 100');
+ $('arc').style.stroke=score>=90?'var(--up)':score>=60?'var(--slow)':'var(--down)';
+ $('kUp').textContent=t?up+slow:'–';$('kBad').textContent=t?slow+' / '+down:'–';$('kMs').textContent=n?avg:'–';
+ var busy=$('go').disabled;
+ if(wasBusy&&!busy&&avg){trend.push(avg);trend=trend.slice(-30);var max=Math.max.apply(null,trend);
+  $('spk').firstChild.setAttribute('points',(trend.length<2?trend.concat(trend):trend).map(function(v,i,a){return (i*300/(a.length-1))+','+(56-v/max*50)}).join(' '))}
+ wasBusy=busy;filter()}
+function filter(){
+ var q=$('flt').value.toLowerCase(),p=$('prob').checked;
+ document.querySelectorAll('#list .card').forEach(function(card){var any=false;
+  card.querySelectorAll('.row').forEach(function(r){var bad=/\b(down|slow|off)\b/.test(r.className),show=r.querySelector('.nm').textContent.toLowerCase().indexOf(q)>-1&&(!p||bad);r.classList.toggle('hide',!show);any=any||show});
+  card.classList.toggle('hide',!any);card.previousElementSibling.classList.toggle('hide',!any)})}
+$('flt').oninput=filter;$('prob').onchange=filter;
+wasBusy=$('go').disabled;
+new MutationObserver(function(m){if(m.some(function(x){return x.target!==$('list')||x.type!=='attributes'}))stats()}).observe($('go'),{attributes:true,childList:true});
+setInterval(function(){$('kClk').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});stats()},1000);
+
+var loaded=false;
+function repo(){return $('ghr').value.trim()}
+function get(path){var t=$('ght').value.trim(),h={Accept:'application/vnd.github+json'};if(t)h.Authorization='Bearer '+t;
+ return fetch('https://api.github.com/repos/'+repo()+path,{headers:h,cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status===403?'GitHub rate limit or no access':'HTTP '+r.status);return r.json()})}
+function put(id,path,map){var box=$(id);box.textContent='';
+ function line(x){var d=document.createElement('div');d.className='gh';var a=document.createElement(x[2]?'a':'div');a.textContent=x[0];if(x[2]&&/^https:\/\//.test(x[2])){a.href=x[2];a.target='_blank';a.rel='noopener'}var s=document.createElement('span');s.textContent=x[1];d.appendChild(a);d.appendChild(s);box.appendChild(d)}
+ return get(path).then(function(j){var l=map(j);if(!l.length)l=[['Nothing here','']];l.forEach(line)},function(e){line([e.message,''])})}
+function day(d){return new Date(d).toLocaleDateString()}
+function gh(){loaded=true;$('ghmsg').textContent='Loading…';
+ Promise.all([
+  put('gRel','/releases/tags/latest',function(j){return (j.assets||[]).map(function(a){return [a.name+' · '+(a.size/1048576).toFixed(1)+' MB',a.download_count+' downloads · '+day(a.updated_at),a.browser_download_url]})}),
+  put('gRun','/actions/runs?per_page=6',function(j){return j.workflow_runs.map(function(r){return [(r.conclusion==='success'?'✓ ':r.conclusion?'✗ ':'… ')+r.name+' · '+r.head_branch,day(r.created_at),r.html_url]})}),
+  put('gPr','/pulls?state=open&per_page=10',function(j){return j.map(function(p){return ['#'+p.number+' '+p.title,day(p.created_at),p.html_url]})}),
+  put('gCm','/commits?per_page=6',function(j){return j.map(function(c){return [c.commit.message.split('\n')[0],day(c.commit.author.date),c.html_url]})})
+ ]).then(function(){$('ghmsg').textContent='Updated '+new Date().toLocaleTimeString()})}
+$('ghref').onclick=gh;
+$('apk').onclick=function(){window.open('https://github.com/'+repo()+'/releases/download/latest/app-debug.apk','_blank')};
+var last='Overview';try{last=localStorage.getItem('yuki-status-tab')||last}catch(e){}
+open(names.indexOf(last)>-1?last:'Overview');stats();
 })();
 </script>
 </body>
