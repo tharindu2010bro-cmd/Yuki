@@ -4,61 +4,58 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Yuki's Anime Tracker · Download APK</title>
-<meta name="theme-color" content="#080910">
+<meta name="theme-color" content="#04060f">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#080910;--card:#12141f;--line:#262a3d;--t:#eceaf7;--s:#9a98b3;--p:#c084fc;--a:#38bdf8;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;color-scheme:dark}
-@media(prefers-color-scheme:light){:root{--bg:#f6f4fc;--card:#fff;--line:#ddd8ee;--t:#1b1630;--s:#625c7e;--p:#7c3aed;--a:#0369a1;--ok:#047857;--warn:#b45309;--bad:#b91c1c;color-scheme:light}}
+:root{--t:#e6f6ff;--s:#8ca3c4;--c:#5eeaff;--v:#a75cff;--line:rgba(94,234,255,.18);--ok:#2dffb3;--warn:#ffc94d;--bad:#ff4d7d;color-scheme:dark}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(20px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
-main{max-width:520px;margin:0 auto}
-h1{font-size:1.6rem;line-height:1.2;margin:8px 0 6px;letter-spacing:-.01em}
-.lead{color:var(--s);margin:0 0 22px;max-width:44ch}
-section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
-h2{font-size:1.05rem;margin:0 0 4px}
-p{margin:0 0 12px}
-.s{color:var(--s);font-size:.88rem}
-.btn{font:inherit;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--t);text-decoration:none;cursor:pointer;width:100%;margin-bottom:10px;text-align:center}
-.btn.main{background:var(--p);border-color:var(--p);color:#12091f}
-.btn:focus-visible{outline:3px solid var(--a);outline-offset:2px}
-.file{font-size:.82rem;color:var(--s);margin:-4px 0 12px;word-break:break-all}
-.st{min-height:1.4em;font-size:.92rem;margin:0 0 12px}
-.st.warn{color:var(--warn)}.st.bad{color:var(--bad)}.st.ok{color:var(--ok)}
-ol{margin:0 0 4px;padding-left:20px}
-li{margin-bottom:6px}
-.note{border-left:3px solid var(--warn);padding:2px 0 2px 12px;margin:12px 0 0;font-size:.9rem}
+body{margin:0;background:#04060f;color:var(--t);font:16px/1.55 'Exo 2',system-ui,sans-serif;padding:max(20px,env(safe-area-inset-top)) 14px 32px;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(55% 35% at 0 0,rgba(94,234,255,.22),transparent 70%),radial-gradient(55% 40% at 100% 25%,rgba(167,92,255,.25),transparent 70%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:42px 42px;opacity:.5;-webkit-mask:linear-gradient(#000,transparent 70%);mask:linear-gradient(#000,transparent 70%)}
+main{max-width:560px;margin:0 auto}
+header{text-align:center;margin-bottom:18px}
+.orb{width:120px;height:120px;margin:0 auto 12px;border-radius:50%;padding:3px;background:conic-gradient(var(--c),var(--v),transparent,var(--c));animation:spin 5s linear infinite;box-shadow:0 0 40px rgba(94,234,255,.4)}
+.orb div{width:100%;height:100%;border-radius:50%;background:#0b1024 url(153189.png) center/cover;animation:spin 5s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1,h2,.kpi b{font-family:Orbitron,'Exo 2',sans-serif}
+h1{font-size:1.5rem;margin:0;text-shadow:0 0 18px rgba(94,234,255,.6)}
+h2{font-size:.78rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--c);margin:0 0 10px}
+.s{color:var(--s);font-size:.88rem;margin:6px 0}
+.card{background:rgba(14,22,44,.65);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;backdrop-filter:blur(12px)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;background:rgba(14,22,44,.65)}
+.kpi b{display:block;color:var(--c);font-size:.95rem}.kpi span{font-size:.72rem;color:var(--s)}
+.btn{font:inherit;font-weight:700;display:flex;justify-content:center;align-items:center;width:100%;min-height:50px;margin-bottom:8px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--t);text-decoration:none;cursor:pointer}
+.btn.main{min-height:60px;font-size:1.1rem;border:0;color:#04060f;background:linear-gradient(120deg,var(--c),var(--v),var(--c));background-size:200%;animation:flow 3s linear infinite;box-shadow:0 0 28px rgba(94,234,255,.45)}
+@keyframes flow{to{background-position:200%}}
+.btn:disabled{opacity:.6}.btn:focus-visible,summary:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.file,#sha{font-size:.75rem;color:var(--s);word-break:break-all;margin:0 0 8px}
+.st{min-height:1.4em;margin:0 0 10px}.st.ok{color:var(--ok)}.st.warn{color:var(--warn)}.st.bad{color:var(--bad)}
+.bar{height:10px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:10px}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c),var(--v));transition:width .2s}
 .hide{display:none!important}
-.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:0 0 12px}
-.bar>i{display:block;height:100%;width:0;background:var(--p);transition:width .2s}
-button.btn:disabled{opacity:.6}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:.88rem}.row:first-child{border:0}
+.row span{color:var(--s);white-space:nowrap}.row span.ok{color:var(--ok)}.row span.bad{color:var(--bad)}
+ol{margin:0;padding-left:20px}li{margin-bottom:6px}
+details{border-top:1px solid var(--line);padding:10px 0}details:first-of-type{border:0}summary{cursor:pointer;font-weight:700}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
 <main>
-<h1>Yuki's Anime Tracker</h1>
-<p class="lead">Download the newest Android app (APK) right here.</p>
-
-<section>
-<h2>Latest APK</h2>
-<p class="st" id="st" role="status">Looking for the newest APK…</p>
-<div id="list"></div>
-<button class="btn hide" id="retry" type="button">🔄 Try again</button>
-</section>
-
-<section>
-<h2>Install it</h2>
-<ol>
-<li>Open the downloaded <b>.apk</b> file from your notifications or the Downloads app.</li>
-<li>If Android asks, allow <b>Install unknown apps</b> for Chrome (or the app you downloaded with).</li>
-<li>Tap <b>Install</b>. If Play Protect warns you, choose <b>Install anyway</b>.</li>
-</ol>
-<p class="note">If Android says <b>App not installed</b>, the new APK was signed with a different key than the one on your phone. In the old app use Settings → Save Backup (.json), uninstall it, install the new APK, then import the backup.</p>
-</section>
+<header><div class="orb"><div></div></div><h1>Yuki's Anime Tracker</h1><p class="s">The newest Android app, straight from the source.</p></header>
+<p class="card hide" id="ios">This is an Android app (APK). It will not install on iPhone or iPad. Use the web version below.</p>
+<div class="kpis"><div class="kpi"><b id="kVer">–</b><span>Web build</span></div><div class="kpi"><b id="kSize">–</b><span>APK size</span></div><div class="kpi"><b id="kDl">–</b><span>Downloads</span></div></div>
+<section class="card"><h2>Latest APK</h2><p class="st" id="st" role="status">Looking for the newest APK…</p><div id="list"></div><button class="btn hide" id="retry" type="button">Try again</button><div class="two"><button class="btn" id="copy" type="button">Copy link</button><button class="btn" id="share" type="button">Share</button></div><a class="btn" href="./">Open web version</a><p id="sha"></p></section>
+<section class="card"><h2>Service status</h2><div id="svc"></div></section>
+<section class="card"><h2>Install in 3 steps</h2><ol><li>Open the downloaded <b>.apk</b> from your notifications or Downloads.</li><li>If Android asks, allow <b>Install unknown apps</b> for your browser.</li><li>Tap <b>Install</b>.</li></ol></section>
+<section class="card"><h2>Recent changes</h2><div id="log"><p class="s">Loading…</p></div></section>
+<section class="card"><h2>Help</h2><details><summary>“App not installed”</summary><p class="s">The new APK was signed with a different key. In the old app use Settings → Save Backup (.json), uninstall it, install the new APK, then import the backup.</p></details><details><summary>Play Protect warning</summary><p class="s">The app is installed from outside the Play Store, so Android may warn you. Continue only if you downloaded it from this page.</p></details><details><summary>Is my data safe when updating?</summary><p class="s">Installing over the old app keeps your data. Save a backup first to be sure.</p></details></section>
 </main>
-
 <script>
 (function(){
-var OWNER='tharindu2010bro-cmd',REPO='Yuki',TAG='latest';
+var OWNER='tharindu2010bro-cmd',REPO='Yuki',TAG='latest',API='https://api.github.com/repos/'+OWNER+'/'+REPO;
+var URL_APK='https://github.com/'+OWNER+'/'+REPO+'/releases/download/'+TAG+'/app-debug.apk';
 var $=function(i){return document.getElementById(i)};
 function say(t,c){var e=$('st');e.textContent=t;e.className='st'+(c?' '+c:'')}
 function mb(n){return (n/1048576).toFixed(1)}
@@ -87,24 +84,31 @@ function grab(asset,btn,bar){
  .catch(function(){say('Switching to a direct download…','warn');direct(asset);setTimeout(function(){say('Download started. Check your notifications or Downloads.','ok')},1200)})
  .finally(function(){btn.disabled=false})}
 
+function get(u){return fetch(u,{cache:'no-store'}).then(function(r){if(r.status===403||r.status===429)throw new Error('limit');if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
+function row(box,a,b,c){var d=document.createElement('div');d.className='row';var x=document.createElement('div'),y=document.createElement('span');x.textContent=a;y.textContent=b;y.className=c||'';d.appendChild(x);d.appendChild(y);box.appendChild(d);return y}
 function load(){
  $('retry').classList.add('hide');$('list').textContent='';say('Looking for the newest APK…');
- fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/releases/tags/'+TAG,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'})
- .then(function(r){if(r.status===403||r.status===429)throw new Error('limit');if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
- .then(function(j){
-  var apks=(j.assets||[]).filter(function(a){return /\.apk$/i.test(a.name)}).sort(function(a,b){return new Date(b.updated_at)-new Date(a.updated_at)});
-  if(!apks.length){say('No APK is attached to the latest release yet. Try again later.','warn');$('retry').classList.remove('hide');return}
-  var d=new Date(apks[0].updated_at),when=isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
-  say('Updated '+when+(apks.length>1?' · '+apks.length+' APK files found':''),'ok');
-  var box=$('list'),wrap=document.createElement('div'),bar=document.createElement('i');wrap.className='bar hide';wrap.appendChild(bar);
-  apks.forEach(function(a,i){
-   var b=document.createElement('button');b.type='button';b.className='btn'+(i===0?' main':'');b.textContent='⬇️ Download APK ('+mb(a.size)+' MB)';
-   b.addEventListener('click',function(){grab(a,b,bar)});box.appendChild(b);
-   var f=document.createElement('p');f.className='file';f.textContent=a.name;box.appendChild(f)});
-  box.appendChild(wrap)})
- .catch(function(e){say(e&&e.message==='limit'?'GitHub is limiting requests from your network right now. Wait a few minutes and try again.':'Could not load the APK list. Check your connection and try again.','warn');$('retry').classList.remove('hide')})}
-$('retry').addEventListener('click',load);
-load();
+ return get(API+'/releases/tags/'+TAG).then(function(j){
+  var a=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];
+  if(!a){say('No APK in the latest release yet. Try again later.','warn');$('retry').classList.remove('hide');return}
+  say('Updated '+new Date(a.updated_at).toLocaleString(),'ok');
+  $('kSize').textContent=mb(a.size)+' MB';$('kDl').textContent=a.download_count;
+  if(a.digest)$('sha').textContent=a.digest.replace('sha256:','SHA-256: ');
+  var box=$('list'),wrap=document.createElement('div'),bar=document.createElement('i'),b=document.createElement('button');
+  wrap.className='bar hide';wrap.appendChild(bar);b.type='button';b.className='btn main';b.textContent='Download APK';
+  b.onclick=function(){grab(a,b,bar)};box.appendChild(b);box.appendChild(wrap)})
+ .catch(function(e){say(e.message==='limit'?'GitHub is limiting requests. Use the direct link below, or wait a few minutes.':'Could not load release details. Use the direct link below.','warn');
+  var l=document.createElement('a');l.className='btn main';l.href=URL_APK;l.textContent='Direct download';$('list').appendChild(l);$('retry').classList.remove('hide')})}
+function svc(name,p){var y=row($('svc'),name,'Checking…'),t=performance.now();p().then(function(){y.textContent='Online · '+Math.round(performance.now()-t)+' ms';y.className='ok'},function(){y.textContent='Unreachable';y.className='bad'})}
+svc('Web app',function(){return fetch('index.html?t='+Date.now(),{method:'HEAD'}).then(function(r){if(!r.ok)throw 0})});
+svc('App config',function(){return get('yuki-config.json?t='+Date.now()).then(function(c){$('kVer').textContent=(c.app&&c.app.build)||'–'})});
+svc('GitHub releases',function(){return get(API+'/releases/tags/'+TAG)});
+get(API+'/commits?per_page=5').then(function(l){$('log').textContent='';l.forEach(function(c){row($('log'),c.commit.message.split('\n')[0],new Date(c.commit.author.date).toLocaleDateString())})}).catch(function(){$('log').textContent='Could not load changes.'});
+function flash(b,m){var o=b.textContent;b.textContent=m;setTimeout(function(){b.textContent=o},1800)}
+$('copy').onclick=function(){var b=this;navigator.clipboard.writeText(URL_APK).then(function(){flash(b,'Copied ✓')},function(){flash(b,'Copy failed')})};
+if(navigator.share)$('share').onclick=function(){navigator.share({title:'Yuki APK',url:location.href}).catch(function(){})};else $('share').classList.add('hide');
+if(/iPhone|iPad|iPod/.test(navigator.userAgent))$('ios').classList.remove('hide');
+$('retry').onclick=load;load();
 })();
 </script>
 </body>
