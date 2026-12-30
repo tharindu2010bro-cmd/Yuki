@@ -66,5 +66,17 @@ location.reload();
 }catch(e){}},20000)})();</script>"""
 head(WD)
 
+# 6. The APK updates only by installing a newer APK (apkupdate.py): page OTA is off.
+def must_swap(old, new):
+    global s
+    if s.count(old) != 1:
+        raise SystemExit('tweaks.py: expected exactly once: ' + old)
+    s = s.replace(old, new)
+
+
+must_swap("window.YUKI_OTA=true;", "window.YUKI_OTA=false;")
+must_swap("window.yukiCheckUpdate=function(){autoCheck(true)};",
+          "window.yukiCheckUpdate=function(){window.open('https://tharindu2010bro-cmd.github.io/Yuki/yuki-apk-download.html','_blank')};")
+
 open(P, 'w', encoding='utf-8').write(s)
 print('tweaks done')
