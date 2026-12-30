@@ -34,7 +34,7 @@ CHANGELOG: v48.15: OTA is strict (config + app.sha256 required, mismatch/missing
 <!-- head: anon -->
 <script>try{if(window.Capacitor||location.hostname==='localhost'){var _s=document.createElement('style');_s.id='yApkUi';_s.textContent='html:root{--yw:10px !important}*,*::before,*::after{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}body{background-attachment:scroll !important}.av.lg,.lvg,.lvg .sh,.lvg .tw,.lvu-in i,.dd.active .ddr i{animation:none !important}';document.head.appendChild(_s)}}catch(e){}</script>
 <!-- head: anon: OTA page swap is ON. While the downloaded copy loads in the iframe, a -->
-<script>window.YUKI_BUILD='48.23';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
+<script>window.YUKI_BUILD='48.24';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
 (function(){try{var B=window.YUKI_BUILD,o=localStorage.getItem('yukiOta_v1');if(!o)return;if(window.YUKI_OTA===false){localStorage.removeItem('yukiOta_v1');localStorage.removeItem('yukiOtaTry');return}var j=JSON.parse(o),n=+(localStorage.getItem('yukiOtaTry')||0);
 function c(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<4;i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y?1:-1}return 0}
 var d=c(j.build,B);if(d<=0){if(d<0)localStorage.removeItem('yukiOta_v1');return}
@@ -3154,7 +3154,7 @@ function dDraw(){const c=$('dRes');if(c&&view==='discover')c.innerHTML=dHtml()}
 function dSearch(v,now){dq=v.trim();clearTimeout(deb);if(!dq&&!filtersActive()){dList=null;dDraw();return}dList='load';dDraw();const my=dq,g=dGenre,y=dYear,fo=dFormat;deb=setTimeout(async()=>{const r=await anilistPage({search:my||undefined,genre:g||undefined,year:y||undefined,format:fo||undefined});if(my!==dq||g!==dGenre||y!==dYear||fo!==dFormat)return;dList=r;dDraw()},now?0:400)}
 function dFilterChange(){dGenre=$('dGenreSel').value;dYear=$('dYearInp').value.trim();dFormat=$('dFormatSel').value;dSearch($('dInput').value,1)}
 const bs=s=>String(s).toLowerCase().replace(/\b(season|part|cour)\s*\d+|\b\d+(st|nd|rd|th)\s+season|\bfinal season\b/g,'').replace(/\s+/g,' ').trim();
-function dItem(x){const n=x.title.english||x.title.romaji,inW=wish.some(w=>w.name.toLowerCase()===n.toLowerCase()),inL=animeList.some(a=>[a.name,a.alt].some(t=>t&&t.toLowerCase()===n.toLowerCase())),sim=inL?null:animeList.find(a=>{const p=bs(a.name),r=bs(n);return Math.min(p.length,r.length)>=5&&(p.startsWith(r)||r.startsWith(p))});return`<div class="row" style="cursor:default"><img loading="lazy" decoding="async" src="${esc(x.coverImage.large)}" alt=""><div class="ri"><div class="rt">${esc(n)}</div><div class="rs">${x.format||'ANIME'} • ${x.episodes||'?'} Eps${x.averageScore?' · ⭐ '+(x.averageScore/10).toFixed(1):''}</div><div class="rs">🏷️ ${esc((x.genres||[]).slice(0,3).join(', '))}</div>${sim?`<div class="rs" style="color:#f59e0b">ℹ️ Similar: ${esc(sim.name)}</div>`:''}<div class="act" style="margin-top:8px">${inL?'<button disabled>✅ In your list</button>':`<button data-n="${esc(n)}" data-i="${x.id}" onclick="openAddModal(this.dataset.n,this.dataset.i)">➕ Add</button><button data-i="${x.id}" onclick="toggleWish(this.dataset.i)">${inW?'💜 In Wishlist':'🤍 Wishlist'}</button>`}</div></div></div>`}
+function dItem(x){const n=x.title.english||x.title.romaji,inW=wish.some(w=>w.name.toLowerCase()===n.toLowerCase()),inL=animeList.some(a=>[a.name,a.alt].some(t=>t&&t.toLowerCase()===n.toLowerCase())),sim=inL?null:animeList.find(a=>{const p=bs(a.name),r=bs(n);return Math.min(p.length,r.length)>=5&&(p.startsWith(r)||r.startsWith(p))});return`<div class="row" style="cursor:default"><img loading="lazy" decoding="async" src="${esc(x.coverImage.large)}" alt=""><div class="ri"><div class="rt">${esc(n)}</div><div class="rs">${x.format||'ANIME'} • ${x.episodes||'?'} Eps${x.averageScore?' · ⭐ '+(x.averageScore/10).toFixed(1):''}</div><div class="rs">🏷️ ${esc((x.genres||[]).slice(0,3).join(', '))}</div>${sim?`<div class="rs" style="color:#f59e0b">ℹ️ Similar: ${esc(sim.name)}</div>`:''}<div class="act" style="margin-top:8px"><button data-i="${x.id}" onclick="yAnimeInfo(this.dataset.i)">ℹ️ Details</button>${inL?'<button disabled>✅ In your list</button>':`<button data-n="${esc(n)}" data-i="${x.id}" onclick="openAddModal(this.dataset.n,this.dataset.i)">➕ Add</button><button data-i="${x.id}" onclick="toggleWish(this.dataset.i)">${inW?'💜 In Wishlist':'🤍 Wishlist'}</button>`}</div></div></div>`}
 function dHtml(){const h=t=>`<div class="lb" style="font-size:.95rem;color:var(--t)">${t}</div>`;if(dq||filtersActive()){if(dList==='load')return'<div class="loader">🔍 Searching...</div>';if(!dList)return'<div class="loader">⚠️ Search failed. Check your internet and try again.</div>';if(!dList.length)return`<div class="loader">No results found. Try different filters.</div>`;return h('Results')+dList.map(dItem).join('')}const recBlock=recs&&recs.length?h('✨ Based on your taste')+recs.slice(0,6).map(dItem).join(''):(recsBusy?'<div class="loader">✨ Finding picks for you...</div>':'');return recBlock+(trend?h('🔥 Trending Now')+trend.map(dItem).join(''):(trendBusy?'<div class="loader">❄️ Loading trending...</div>':'<div class="loader" style="display:flex;flex-direction:column;align-items:center;gap:14px;padding:34px 16px">📡 Couldn\'t load Discover.<br>Check your internet and try again.<button class="yRef" style="width:auto;margin:0;padding:12px 26px" onclick="loadTrend()">Try again</button><small style="opacity:.6;font-size:.7rem">'+(window.yAqErr||'')+'</small></div>'))}
 function toggleWish(id){const x=findDiscoverItem(id);if(!x)return;const n=x.title.english||x.title.romaji,k=wish.findIndex(w=>w.name.toLowerCase()===n.toLowerCase());if(k>=0)wish.splice(k,1);else wish.push({name:n,id:x.id>0?x.id:'',cover:x.coverImage.large,format:x.format,episodes:x.episodes,genres:x.genres||[]});saveWish();dDraw()}
 function removeWish(i){wish.splice(i,1);saveWish();render()}
@@ -8291,6 +8291,36 @@ window.anilistPage=async function(o){
  st.concat(base||[]).forEach(function(x){if(x&&!seen[x.id]){seen[x.id]=1;out.push(x)}});
  return out.slice(0,20);
 };
+})();
+</script>
+<script id="yuki-anime-info">
+/* v48.24 · full anime details for Discover results */
+(function(){
+var Q='query($id:Int){Media(id:$id,type:ANIME){id title{romaji english native}coverImage{extraLarge}bannerImage description(asHtml:false)format status episodes duration season seasonYear averageScore popularity source genres studios(isMain:true){nodes{name}}nextAiringEpisode{episode airingAt}trailer{id site}characters(sort:[ROLE,RELEVANCE],perPage:8){edges{role node{name{full}image{medium}}voiceActors(language:JAPANESE){name{full}}}}relations{edges{relationType node{id type title{romaji english}}}}recommendations(sort:RATING_DESC,perPage:6){nodes{mediaRecommendation{id title{romaji english}}}}}}';
+var seq=0;
+function nice(v){return v?String(v).replace(/_/g,' ').toLowerCase().replace(/\b\w/g,function(c){return c.toUpperCase()}):''}
+function name(t){return (t&&(t.english||t.romaji))||'?'}
+function sec(t,h){return h?'<div class="lb" style="margin:14px 0 6px">'+t+'</div>'+h:''}
+function link(m){return '<button type="button" class="gch" style="cursor:pointer;color:inherit;font:inherit" onclick="yAnimeInfo('+(+m.id)+')">'+esc(name(m.title))+'</button>'}
+function view(m){
+ var facts=[['Type',/^(TV|OVA|ONA)$/.test(m.format)?m.format:nice(m.format)],['Status',nice(m.status)],['Episodes',m.episodes],['Length',m.duration?m.duration+' min':''],['Season',m.seasonYear?(nice(m.season)+' '+m.seasonYear).trim():''],['Score',m.averageScore?'⭐ '+(m.averageScore/10).toFixed(1):''],['Popularity',m.popularity?m.popularity.toLocaleString()+' users':''],['Source',nice(m.source)],['Studio',((m.studios||{}).nodes||[]).map(function(x){return x.name}).join(', ')],['Next episode',m.nextAiringEpisode?'Ep '+m.nextAiringEpisode.episode+' · '+new Date(m.nextAiringEpisode.airingAt*1000).toLocaleString():'']];
+ var d=String(m.description||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]*>/g,'').replace(/\n{3,}/g,'\n\n').trim();
+ var img=m.bannerImage||(m.coverImage||{}).extraLarge;
+ var h=(img?'<img src="'+esc(img)+'" alt="" style="width:100%;max-height:200px;object-fit:cover;border-radius:14px">':'')+
+  '<h3 style="margin:10px 0 2px">'+esc(name(m.title))+'</h3><div class="sub">'+esc([m.title.romaji,m.title.native].filter(Boolean).join(' · '))+'</div>'+
+  '<div style="margin-top:8px">'+(m.genres||[]).map(function(g){return '<span class="gch">'+esc(g)+'</span>'}).join('')+'</div>'+
+  sec('Details',facts.filter(function(f){return f[1]}).map(function(f){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span class="sub">'+f[0]+'</span><span style="text-align:right">'+esc(f[1])+'</span></div>'}).join(''));
+ if(m.trailer&&m.trailer.site==='youtube')h+='<p><a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+encodeURIComponent(m.trailer.id)+'">▶ Watch trailer</a></p>';
+ h+=sec('Story',d?'<div style="white-space:pre-line;line-height:1.6">'+esc(d)+'</div>':'');
+ h+=sec('Characters',((m.characters||{}).edges||[]).map(function(e){var va=(e.voiceActors||[])[0];return '<div style="display:flex;gap:10px;align-items:center;padding:5px 0"><img loading="lazy" src="'+esc(((e.node||{}).image||{}).medium||'')+'" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover"><div><div>'+esc(e.node.name.full)+'</div><div class="sub">'+esc(nice(e.role)+(va?' · 🎙 '+va.name.full:''))+'</div></div></div>'}).join(''));
+ h+=sec('Related',((m.relations||{}).edges||[]).filter(function(e){return e.node.type==='ANIME'}).map(function(e){return '<div><span class="sub">'+esc(nice(e.relationType))+'</span> '+link(e.node)+'</div>'}).join(''));
+ h+=sec('You may also like',((m.recommendations||{}).nodes||[]).map(function(n){return n.mediaRecommendation?link(n.mediaRecommendation):''}).join(' '));
+ return h}
+window.yAnimeInfo=function(id){
+ var my=++seq;openX('ℹ️ Anime details','<div class="loader">Loading…</div>');var box=$('xO');
+ var live=function(){return my===seq&&$('xO')===box&&box.isConnected};
+ aq(Q,{id:+id}).then(function(r){if(!live())return;var m=r&&r.data&&r.data.Media;
+  openX('ℹ️ Anime details',m?view(m):'<div class="loader">Could not load details. Check your internet and try again.<br><button class="btn" onclick="yAnimeInfo('+(+id)+')">Try again</button></div>')})};
 })();
 </script>
 </body></html>
