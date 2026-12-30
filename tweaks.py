@@ -76,7 +76,10 @@ def must_swap(old, new):
 
 must_swap("window.YUKI_OTA=true;", "window.YUKI_OTA=false;")
 must_swap("window.yukiCheckUpdate=function(){autoCheck(true)};",
-          "window.yukiCheckUpdate=function(){window.open('https://tharindu2010bro-cmd.github.io/Yuki/yuki-apk-download.html','_blank')};")
+          "window.yukiCheckUpdate=function(){var C=window.Capacitor||parent.Capacitor,P=C&&C.Plugins&&C.Plugins.YukiUpdate;"
+          "var page=function(){window.open('https://tharindu2010bro-cmd.github.io/Yuki/yuki-apk-download.html','_blank')};"
+          "if(!P)return page();try{toast('Checking for update\u2026')}catch(e){}P.now().catch(page)};")
+must_swap("<span>⬆️ Check for update</span>", "<span>⬆️ Update now</span>")
 
 open(P, 'w', encoding='utf-8').write(s)
 print('tweaks done')

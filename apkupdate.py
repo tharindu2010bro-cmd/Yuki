@@ -43,7 +43,15 @@ public class YukiUpdate {
         return c;
     }
 
+    private static void toast(final Activity a, final String m) {
+        a.runOnUiThread(() -> android.widget.Toast.makeText(a, m, 1).show());
+    }
+
     public static void check(final Activity a) {
+        check(a, false);
+    }
+
+    public static void check(final Activity a, final boolean manual) {
         new Thread(() -> {
             try {
                 long latest;
@@ -53,7 +61,10 @@ public class YukiUpdate {
                     latest = Long.parseLong(new String(b, 0, n, "UTF-8").trim());
                 }
                 long mine = a.getPackageManager().getPackageInfo(a.getPackageName(), 0).versionCode;
-                if (latest <= mine) return;
+                if (latest <= mine) {
+                    if (manual) toast(a, "You have the latest version (1." + mine + ")");
+                    return;
+                }
                 a.runOnUiThread(() -> {
                     if (a.isFinishing()) return;
                     new AlertDialog.Builder(a)
@@ -65,6 +76,7 @@ public class YukiUpdate {
                 });
             } catch (Exception e) {
                 android.util.Log.w("YukiUpdate", "check failed", e);
+                if (manual) toast(a, "Update check failed: " + e.getMessage());
             }
         }).start();
     }
@@ -110,6 +122,25 @@ public class YukiUpdate {
     }
 }
 '''
+PLUGIN = r'''package __PKG__;
+
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+@CapacitorPlugin(name = "YukiUpdate")
+public class YukiUpdatePlugin extends Plugin {
+    @PluginMethod
+    public void now(PluginCall call) {
+        YukiUpdate.check(getActivity(), true);
+        call.resolve();
+    }
+}
+'''
+with open(os.path.join(os.path.dirname(main), "YukiUpdatePlugin.java"), "w", encoding="utf-8") as f:
+    f.write(PLUGIN.replace("__PKG__", pkg))
+
 with open(os.path.join(os.path.dirname(main), "YukiUpdate.java"), "w", encoding="utf-8") as f:
     f.write(JAVA.replace("__PKG__", pkg).replace("__REL__", REL))
 
@@ -117,7 +148,7 @@ if "YukiUpdate.check" not in src:
     hook = "super.onCreate(savedInstanceState);"
     if hook not in src:
         raise SystemExit("apkupdate.py: onCreate not found in MainActivity")
-    src = src.replace(hook, hook + "\n        YukiUpdate.check(this);", 1)
+    src = src.replace(hook, "registerPlugin(YukiUpdatePlugin.class);\n        " + hook + "\n        YukiUpdate.check(this);", 1)
     open(main, "w", encoding="utf-8").write(src)
 
 man = open(MANIFEST, encoding="utf-8").read()
