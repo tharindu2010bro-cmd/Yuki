@@ -8300,6 +8300,7 @@ window.anilistPage=async function(o){
 .yi-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.yi-chips span{border:1px solid var(--b);border-radius:99px;padding:3px 10px;font-size:.75rem}
 .yi-h{font-weight:800;margin:14px 0 6px}.yi-d{white-space:pre-line;font-size:.9rem;line-height:1.55}
 .yi-ch{display:flex;gap:10px;overflow-x:auto}.yi-ch div{flex:none;width:76px;text-align:center;font-size:.7rem}.yi-ch img{width:76px;height:104px;object-fit:cover;border-radius:10px}
+.yiq{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border:0;background:transparent;color:var(--t);text-align:left;font:inherit;cursor:pointer}.yiq img{width:44px;height:62px;border-radius:10px;object-fit:cover;flex:none}.yiq small{display:block;opacity:.7}
 </style>
 <script id="yuki-anime-info">/* v48.24 · tap an anime in Discover / Calendar to read its details without adding it */
 (function(){
@@ -8310,7 +8311,7 @@ var F='id title{english romaji native}coverImage{extraLarge}bannerImage format s
 function nice(v){return String(v||'').replace(/_/g,' ').toLowerCase().replace(/\b\w/g,function(c){return c.toUpperCase()})}
 function link(u,t){return /^https:\/\//.test(u||'')?'<a class="btn" style="display:inline-block;margin:0 6px 6px 0;text-decoration:none" target="_blank" rel="noopener" href="'+esc(u)+'">'+esc(t)+'</a>':''}
 function page(m,state){
- var t=m.title||{},n=t.english||t.romaji||'',c=(m.coverImage||{}),img=c.extraLarge||c.large||'',have=animeList.some(function(a){return[a.name,a.alt].some(function(v){return v&&v.toLowerCase()===n.toLowerCase()})}),w=wish.some(function(x){return x.name.toLowerCase()===n.toLowerCase()});
+ var t=m.title||{},n=t.english||t.romaji||'',c=(m.coverImage||{}),img=c.extraLarge||c.large||c.medium||'',have=animeList.some(function(a){return[a.name,a.alt].some(function(v){return v&&v.toLowerCase()===n.toLowerCase()})}),w=wish.some(function(x){return x.name.toLowerCase()===n.toLowerCase()});
  var chips=[m.format&&(/^(TV|OVA|ONA)$/.test(m.format)?m.format:nice(m.format)),m.status&&nice(m.status),m.episodes&&m.episodes+' eps',m.duration&&m.duration+' min',m.averageScore&&'⭐ '+(m.averageScore/10).toFixed(1),m.seasonYear&&(nice(m.season)+' '+m.seasonYear),m.source&&'From '+nice(m.source)].filter(Boolean).concat(m.genres||[]);
  var st=((m.studios||{}).nodes||[]).map(function(x){return x.name}).join(', '),d=m.startDate||{},nx=m.nextAiringEpisode,tr=m.trailer;
  var desc=String(m.description||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').replace(/\n{3,}/g,'\n\n').trim();
@@ -8328,6 +8329,17 @@ function page(m,state){
  var a=$('yiAdd');if(a)a.onclick=function(){$('xO').remove();openAddModal(n,m.id>0?m.id:'')};
  var b=$('yiWish');if(b)b.onclick=function(){var k=wish.findIndex(function(x){return x.name.toLowerCase()===n.toLowerCase()});if(k>=0)wish.splice(k,1);else wish.push({name:n,id:m.id>0?m.id:'',cover:img,format:m.format,episodes:m.episodes,genres:m.genres||[]});saveWish();b.textContent=k>=0?'🤍 Wishlist':'💜 In Wishlist';render()};
 }
+/* quick find (top search button): also list anime from online, tap for details */
+var qi=$('yQi'),ql=$('yQl'),qt=0;
+if(qi&&ql)qi.addEventListener('input',function(){
+ clearTimeout(qt);var v=qi.value.trim();if(v.length<2||v.charAt(0)==='/')return;
+ qt=setTimeout(function(){searchAniListTitles(v).then(function(L){
+  if(qi.value.trim()!==v||!L.length)return;var old=$('yiOn');if(old)old.remove();
+  var box=document.createElement('div');box.id='yiOn';box.innerHTML='<div class="yqh">🌐 All anime · tap for details</div>';
+  L.forEach(function(x){var b=document.createElement('button');b.type='button';b.className='yiq';
+   b.innerHTML='<img alt="" loading="lazy" src="'+esc((x.coverImage||{}).medium||PH)+'"><span><b>'+esc(x.title.english||x.title.romaji)+'</b><small>'+esc((x.format||'ANIME')+(x.episodes?' · '+x.episodes+' eps':''))+'</small></span>';
+   b.onclick=function(e){e.stopPropagation();$('yQ').classList.remove('show');qi.blur();yukiInfo(x)};box.appendChild(b)});
+  ql.appendChild(box)})},450)});
 window.yukiInfo=function(x){
  var my=++cur,n=x.title.english||x.title.romaji;page(x,'⏳ Loading details…');
  var id=x.id>0,q='query($v:'+(id?'Int':'String')+'){Media('+(id?'id:$v':'search:$v,sort:SEARCH_MATCH')+',type:ANIME){'+F+'}}';
