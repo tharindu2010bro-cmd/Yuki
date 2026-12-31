@@ -1,5 +1,5 @@
 {
-"v": 65,
+"v": 66,
 "sources": {
 "off": [
 "AnimeThemes"
@@ -26,8 +26,8 @@
 "url": ""
 },
 "app": {
-"build": "48.26",
-"sha256": "29d5a2f49aa30d3bfe9d770633fd38eff58eafcb21b288311ab2216276ef659d",
+"build": "48.27",
+"sha256": "0d76eac3a4a25bf88eba933b048f51663e16aad6e6921670472b5612d23eb438",
 "url": "https://tharindu2010bro-cmd.github.io/Yuki/yuki-apk-download.html"
 }
 }
