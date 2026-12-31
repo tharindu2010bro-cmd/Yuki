@@ -8,7 +8,7 @@ LAYOUT (top to bottom):
   5 body scripts: first the main app scripts, then every yuki-* add-on in order; each has a banner comment
 RULES: every yuki-* script is a self-contained add-on that mounts into #dropdownMenu / render(). Shared overrides live in the yuki-tidy sections of the CSS. New CSS goes at the END of the style block, new add-on scripts at the END of the body.
 ADD-ON SCRIPTS: yuki-v17-js, yuki-collab-memory-patch, yuki-v23-patch, yuki-ported-v36-js, yuki-unread-dot, yuki-v36-js, yuki-v35-js, yuki-v37-js, yuki-v38-js, yuki-v40-js, yuki-v41-js, yuki-v42-js, yuki-v43-js, yuki-v46-js, yuki-v47-js, yuki-v50-js, yuki-fix-net-v1, yuki-extras-row, yuki-ov-records, yuki-news, yuki-polish-js, yuki-guard, yuki-default-avatar-v4535, yuki-autobackup, yuki-tools, yuki-ai-lab, yuki-lab2, yuki-space, yuki-cloud, yuki-universe, yuki-tidy-js, yuki-exit, yuki-polish-js-2, yuki-upgrade-js, yuki-widget-v1, yuki-wrapped, yuki-tier, yuki-genre-heal, yuki-trailer-player, yuki-simple, yuki-ap-source, yuki-studio-search
-CHANGELOG: v48.29: Merge seasons works from the MyAnimeList backup when AniList is down. v48.28: Merge seasons finds sequels that hang off an alternate-version special (Steins;Gate 0). v48.27: mini player has a previous button and a progress line. v48.26: backup Watch order matches relation names in any letter case. v48.25: Watch order also follows alternative-version links (Steins;Gate 0 was missing). v48.24: tap an anime in Discover or Calendar to see its details without adding it. v48.15: OTA is strict (config + app.sha256 required, mismatch/missing = rejected); download read in chunks and aborted at 8,000,000 bytes. v48.14: OTA verifies SHA-256 from yuki-config.json (app.sha256) when listed for that build. v48.13: OTA download rejects pages over 8 MB. v48.12: OTA loader calls an update good only after #main has really rendered (not just #ysplash present); uncaught script errors before first render, or no render within 25s, roll back to the built-in page (user data untouched, only the downloaded copy is dropped). v47.64: studio search (Library matches studio; Discover looks up AniList studios via yuki-studio-search). v47.63: file restructured (metas first, CSS merged into one block, markup before scripts, banners). Earlier: v47.62: v47.62: Top 3D carousel (.yq3t) no longer uses overflow:hidden/box-shadow/animated overlay on 3D cards (center card rendered half blank on Android). v47.61: Anime-Planet as a fallback data source (yuki-ap-source script at end of body wraps fetchMasterAnimeData to fill gaps via Anakin API; key set in Developer options; status row dvAp in Services). v47.60: removed all Anime-Planet additions. v47.55: v47.54: Developer options: Reddit 401/403/429 shown as "Blocked by Reddit · optional" instead of red, and the check no longer waits ~28s. v47.53: Yuki Space 3D Top carousel: back-facing cards hidden (no black ghost card), dimming done with an overlay instead of CSS filter. v47.52: Jukebox background-play hook now finds the native bridge the same way the widget does (works inside the OTA frame). v47.49: Reddit news falls back to old.reddit.com; Developer options news check also tries the phone directly + public proxies like the app does. v47.48: Jukebox background play hook (needs widget.py v47.47 APK). v47.47: Jukebox video fullscreen button (CSS fullscreen, rotates to landscape in portrait; back button exits it); Jukebox no longer auto-closes on open. v47.46: Theme Jukebox rebuilt as a full custom player (pinned player, seek, repeat, search). v47.43: new yuki-universe script + yuki-universe-css (Anime Universe page: franchise map, hidden gems, timeline, airing in Sri Lanka time), view 'universe' added to render(). (v47.16: in-app Services list now matches the status page: Hosting group, Shikimori (.one), Jikan news). (v47.15): 55 style blocks (yuki-app-layout-fix added at end of body: nav, FAB, spacing
+CHANGELOG: v48.30: APK updates show inside the app with a progress bar. v48.29: Merge seasons works from the MyAnimeList backup when AniList is down. v48.28: Merge seasons finds sequels that hang off an alternate-version special (Steins;Gate 0). v48.27: mini player has a previous button and a progress line. v48.26: backup Watch order matches relation names in any letter case. v48.25: Watch order also follows alternative-version links (Steins;Gate 0 was missing). v48.24: tap an anime in Discover or Calendar to see its details without adding it. v48.15: OTA is strict (config + app.sha256 required, mismatch/missing = rejected); download read in chunks and aborted at 8,000,000 bytes. v48.14: OTA verifies SHA-256 from yuki-config.json (app.sha256) when listed for that build. v48.13: OTA download rejects pages over 8 MB. v48.12: OTA loader calls an update good only after #main has really rendered (not just #ysplash present); uncaught script errors before first render, or no render within 25s, roll back to the built-in page (user data untouched, only the downloaded copy is dropped). v47.64: studio search (Library matches studio; Discover looks up AniList studios via yuki-studio-search). v47.63: file restructured (metas first, CSS merged into one block, markup before scripts, banners). Earlier: v47.62: v47.62: Top 3D carousel (.yq3t) no longer uses overflow:hidden/box-shadow/animated overlay on 3D cards (center card rendered half blank on Android). v47.61: Anime-Planet as a fallback data source (yuki-ap-source script at end of body wraps fetchMasterAnimeData to fill gaps via Anakin API; key set in Developer options; status row dvAp in Services). v47.60: removed all Anime-Planet additions. v47.55: v47.54: Developer options: Reddit 401/403/429 shown as "Blocked by Reddit · optional" instead of red, and the check no longer waits ~28s. v47.53: Yuki Space 3D Top carousel: back-facing cards hidden (no black ghost card), dimming done with an overlay instead of CSS filter. v47.52: Jukebox background-play hook now finds the native bridge the same way the widget does (works inside the OTA frame). v47.49: Reddit news falls back to old.reddit.com; Developer options news check also tries the phone directly + public proxies like the app does. v47.48: Jukebox background play hook (needs widget.py v47.47 APK). v47.47: Jukebox video fullscreen button (CSS fullscreen, rotates to landscape in portrait; back button exits it); Jukebox no longer auto-closes on open. v47.46: Theme Jukebox rebuilt as a full custom player (pinned player, seek, repeat, search). v47.43: new yuki-universe script + yuki-universe-css (Anime Universe page: franchise map, hidden gems, timeline, airing in Sri Lanka time), view 'universe' added to render(). (v47.16: in-app Services list now matches the status page: Hosting group, Shikimori (.one), Jikan news). (v47.15): 55 style blocks (yuki-app-layout-fix added at end of body: nav, FAB, spacing
 -->
 <html lang="en">
 <head>
@@ -34,7 +34,7 @@ CHANGELOG: v48.29: Merge seasons works from the MyAnimeList backup when AniList 
 <!-- head: anon -->
 <script>try{if(window.Capacitor||location.hostname==='localhost'){var _s=document.createElement('style');_s.id='yApkUi';_s.textContent='html:root{--yw:10px !important}*,*::before,*::after{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}body{background-attachment:scroll !important}.av.lg,.lvg,.lvg .sh,.lvg .tw,.lvu-in i,.dd.active .ddr i{animation:none !important}';document.head.appendChild(_s)}}catch(e){}</script>
 <!-- head: anon: OTA page swap is ON. While the downloaded copy loads in the iframe, a -->
-<script>window.YUKI_BUILD='48.29';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
+<script>window.YUKI_BUILD='48.30';window.YUKI_OTA=true;/* OTA page swap is ON. While the downloaded copy loads in the iframe, a branded splash covers the swap (no blank dark screen) *//* OTA loader: runs a newer downloaded copy of this page (see remote-control script at the end) */
 (function(){try{var B=window.YUKI_BUILD,o=localStorage.getItem('yukiOta_v1');if(!o)return;if(window.YUKI_OTA===false){localStorage.removeItem('yukiOta_v1');localStorage.removeItem('yukiOtaTry');return}var j=JSON.parse(o),n=+(localStorage.getItem('yukiOtaTry')||0);
 function c(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<4;i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y?1:-1}return 0}
 var d=c(j.build,B);if(d<=0){if(d<0)localStorage.removeItem('yukiOta_v1');return}
@@ -5958,7 +5958,7 @@ function bar(msg,label,fn){
 function ready(nb){window.__yReady=nb;var o=document.getElementById('yReady');if(o)o.remove();var d=bar('Update '+nb+' is ready','Restart',restart);d.id='yReady'}
 function toast(m){var d=document.createElement('div');d.style.cssText=box+'left:12px;right:12px;bottom:84px;padding:12px 14px;border-radius:16px;text-align:center;background:var(--sheet,#12131f);color:var(--t,#eceaf7);border:1px solid var(--b,#333)';d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},3200)}
 function ota(nb,cb,fail){
-  if(window.YUKI_OTA===false){if(cb){if(fail)fail()}else if(window.__yNewApk!==nb){window.__yNewApk=nb;toast('New version '+nb+' is available. Install the latest APK.')}return}
+  if(window.YUKI_OTA===false){if(cb){if(fail)fail()}else if(window.__yNewApk!==nb){window.__yNewApk=nb;if(window.yukiApkPlugin&&yukiApkPlugin())yukiApkUpdate(false);else toast('New version '+nb+' is available. Install the latest APK.')}return}
   try{var o=ls('yukiOta_v1');if(o&&JSON.parse(o).build===nb){(cb||ready)(nb);return}}catch(e){}
   /* v48.15: strict. The download is read in chunks and stopped at 8,000,000 bytes; yuki-config.json MUST list app.sha256 for this exact build and the downloaded bytes MUST match it. Missing config, missing hash, no crypto or a mismatch = update dropped, nothing stored */
   var buf=null;
@@ -6000,7 +6000,7 @@ function applyFlags(f){
 function force(a){
   /* v48.10 · download whatever the host has now, as long as it meets the minimum (the config's "build" can be stale) */
   var min=String(a.min),o=null;try{o=JSON.parse(ls('yukiOta_v1')||'null')}catch(e){}
-  var rdy=o&&cmp(o.build,B)>0&&cmp(o.build,min)>=0,link=/^https:\/\//.test(a.url||'')?[['Download update',function(){window.open(a.url,'_blank')}]]:[];
+  var rdy=o&&cmp(o.build,B)>0&&cmp(o.build,min)>=0,link=window.yukiApkPlugin&&yukiApkPlugin()?[['Update now',function(){yukiApkUpdate(true)}]]:/^https:\/\//.test(a.url||'')?[['Download update',function(){window.open(a.url,'_blank')}]]:[];
   if(rdy){lockUI('yForce','Update required','The new version is ready.',[['Restart',restart]]);return}
   lockUI('yForce','Update required','This version is too old. Downloading the update…',[]);
   var no=function(){lockUI('yForce','Update required','Could not download the update automatically.',link)};
@@ -8383,6 +8383,47 @@ window.yukiMalSeasons=async function(a,v){
    if(isAlt||r==='prequel'||r==='sequel'||r==='parent story')(g.entry||[]).forEach(function(e){if(e.type==='anime')queue.push([e.mal_id,isAlt])})});
   await new Promise(function(r){setTimeout(r,400)})}
  var parts=groupSeasons(raw);return{parts:parts,episodes:parts.reduce(function(x,p){return x+p.eps},0),opt:[],mal:true}};
+})();
+</script>
+<script id="yuki-apk-update">
+/* APK only: the whole update (notice, download progress) stays inside the app. Android still asks to confirm the install. */
+(function(){
+var later=0,busy=false,hooked=false,seen=0,pct=null;
+function P(){var C=window.Capacitor||(window.parent&&parent.Capacitor),p=C&&C.Plugins&&C.Plugins.YukiUpdate;return p||null}
+function say(t){try{toast(t)}catch(e){}}
+function el(tag,css,text){var d=document.createElement(tag);d.style.cssText=css;if(text)d.textContent=text;return d}
+function close(){var d=document.getElementById('yApk');if(d)d.remove();pct=null}
+function sheet(v){
+  close();
+  var d=el('div','position:fixed;inset:0;z-index:2147483647;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,5,8,.72)');d.id='yApk';
+  var c=el('div','width:100%;max-width:460px;box-sizing:border-box;background:var(--sheet,#12131f);color:var(--t,#eceaf7);border:1px solid var(--b,#333);border-radius:24px 24px 0 0;padding:22px 20px 28px');
+  var msg=el('div','margin:6px 0 16px;opacity:.8','Yuki 1.'+v+' is ready. Your list stays as it is.');
+  var track=el('div','display:none;height:8px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:14px'),bar=el('div','height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#ec4899,#f59e0b)');track.appendChild(bar);
+  var go=el('button','display:block;width:100%;padding:14px;border:0;border-radius:14px;font-weight:800;color:#fff;background:linear-gradient(90deg,#8b5cf6,#ec4899)','Update now');
+  var no=el('button','display:block;width:100%;padding:12px;margin-top:8px;border:0;background:none;color:inherit;opacity:.7','Later');
+  no.onclick=function(){later=v;close()};
+  go.onclick=function(){
+    if(busy)return;var p=P();busy=true;go.disabled=true;go.textContent='Downloading…';no.style.display='none';track.style.display='block';
+    pct=function(n){bar.style.width=n+'%';go.textContent='Downloading… '+n+'%'};
+    if(!hooked){hooked=true;p.addListener('progress',function(e){if(pct)pct(e.percent)})}
+    p.install().then(function(){busy=false;bar.style.width='100%';msg.textContent='Tap "Install" on the Android screen to finish.';go.disabled=false;go.textContent='Open installer again';no.style.display='block';no.textContent='Close'})
+    .catch(function(e){busy=false;msg.textContent='Download failed: '+((e&&e.message)||e);go.disabled=false;go.textContent='Try again';no.style.display='block'})};
+  [el('div','font-weight:800;font-size:1.2rem','⬆️ New update'),msg,track,go,no].forEach(function(x){c.appendChild(x)});
+  d.appendChild(c);document.body.appendChild(d)}
+function update(manual){
+  var p=P();
+  if(!p){if(manual)window.open('https://tharindu2010bro-cmd.github.io/Yuki/yuki-apk-download.html','_blank');return}
+  if(document.getElementById('yApk'))return;
+  if(manual)say('Checking for update…');
+  p.check().then(function(r){
+    if(!r.available){if(manual)say('You have the latest version (1.'+r.current+')');return}
+    if(!manual&&later===r.latest)return;
+    if(!document.getElementById('yApk'))sheet(r.latest)
+  }).catch(function(e){if(manual)say('Update check failed: '+((e&&e.message)||e))})}
+function auto(){if(!P()||Date.now()-seen<30*60*1000)return;seen=Date.now();update(false)}
+window.yukiApkPlugin=P;window.yukiApkUpdate=update;
+addEventListener('load',function(){setTimeout(auto,2500)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)auto()});
 })();
 </script>
 </body></html>
