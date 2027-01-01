@@ -1,0 +1,17 @@
+name: Keep signing key
+
+# GitHub drops caches that are unused for 7 days; the APK signing key lives in one.
+on:
+  schedule:
+    - cron: "17 3 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  touch:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: yuki-debug-keystore-v1
+          fail-on-cache-miss: true

@@ -28,6 +28,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.security.MessageDigest;
 
 public class YukiUpdate {
     private static final String BASE = "__REL__";
@@ -61,9 +62,23 @@ public class YukiUpdate {
         void at(int percent);
     }
 
+    /** SHA-256 the release workflow published for this APK. */
+    private static String expectedHash() throws Exception {
+        try (java.io.BufferedReader r = new java.io.BufferedReader(
+                new java.io.InputStreamReader(open("sha256.txt").getInputStream(), "UTF-8"))) {
+            String h = String.valueOf(r.readLine()).trim().toLowerCase(java.util.Locale.US);
+            if (!h.matches("[0-9a-f]{64}")) throw new Exception("bad checksum file");
+            return h;
+        }
+    }
+
+    private static final long MAX_BYTES = 200L * 1024 * 1024;
+
     /** Downloads the APK (call off the main thread). */
     public static File download(Activity a, Progress p) throws Exception {
         File f = new File(a.getCacheDir(), "yuki-update.apk");
+        String want = expectedHash();
+        MessageDigest md = MessageDigest.getInstance("SHA-256");
         HttpURLConnection c = open("app-debug.apk");
         long total = c.getContentLength(), done = 0;
         int last = -1;
@@ -72,12 +87,20 @@ public class YukiUpdate {
             int n;
             while ((n = in.read(b)) != -1) {
                 out.write(b, 0, n);
+                md.update(b, 0, n);
+                if (done + n > MAX_BYTES) throw new Exception("file too large");
                 done += n;
                 int pc = total > 0 ? (int) (done * 100 / total) : 0;
                 if (pc != last) p.at(last = pc);
             }
         }
         if (total > 0 && done != total) throw new Exception("incomplete download");
+        StringBuilder got = new StringBuilder();
+        for (byte x : md.digest()) got.append(String.format("%02x", x & 0xff));
+        if (!want.equals(got.toString())) {
+            f.delete();
+            throw new Exception("checksum mismatch, try again later");
+        }
         return f;
     }
 
