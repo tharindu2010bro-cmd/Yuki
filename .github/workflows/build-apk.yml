@@ -144,7 +144,10 @@ jobs:
       - name: Version code (each build is newer, so installing over the old app works)
         run: |
           G=android/app/build.gradle
-          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" $G
+          BUILD=$(grep -o "window.YUKI_BUILD='[0-9.]*'" index.html | tail -1 | cut -d"'" -f2)
+          test -n "$BUILD"
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"$BUILD\"/" $G
+          echo "$BUILD" > build.txt
           grep -n "versionCode\|versionName" $G
 
       - name: Dark launch theme (no grey flash)
@@ -203,6 +206,7 @@ jobs:
             android/app/build/outputs/apk/debug/app-debug.apk
             version.txt
             sha256.txt
+            build.txt
 
       - name: Remove unused logo files
         continue-on-error: true

@@ -54,6 +54,17 @@ public class YukiUpdate {
         }
     }
 
+    /** The app's own version number (for example 48.43) of the released APK, or "" if unknown. */
+    public static String latestName() {
+        try (java.io.BufferedReader r = new java.io.BufferedReader(
+                new java.io.InputStreamReader(open("build.txt").getInputStream(), "UTF-8"))) {
+            String s = String.valueOf(r.readLine()).trim();
+            return s.matches("[0-9.]{1,12}") ? s : "";
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     public static long current(Activity a) throws Exception {
         return a.getPackageManager().getPackageInfo(a.getPackageName(), 0).versionCode;
     }
@@ -129,6 +140,7 @@ public class YukiUpdatePlugin extends Plugin {
                 long latest = YukiUpdate.latest(), mine = YukiUpdate.current(getActivity());
                 JSObject r = new JSObject();
                 r.put("latest", latest);
+                r.put("build", YukiUpdate.latestName());
                 r.put("current", mine);
                 r.put("available", latest > mine);
                 call.resolve(r);
